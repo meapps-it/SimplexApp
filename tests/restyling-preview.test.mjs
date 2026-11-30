@@ -22,5 +22,5 @@ test('restyling preserves original download/PWA routing, logo and administrative
  const html=await read('index.html'),app=await read('app.js');
  assert.ok(html.includes('assets/simplexapp-header-horizontal.webp'));assert.ok(html.includes('id="contactForm"'));
  for(const id of ['saveApp','saveClient','adminAnalytics','adminSettingsPanel','loginForm'])assert.ok(html.includes('id="'+id+'"'));
- assert.ok(app.includes('Apri PWA nel browser'));assert.ok(app.includes('Scarica APK Android'));assert.ok(app.includes('href="#app/${encodeURIComponent(a.id)}"'));
+ assert.ok(app.includes("link(web,'Apri','web')"));assert.ok(app.includes("apk?'Scarica APK Android ↓'"));assert.ok(app.includes('href="#app/${encodeURIComponent(a.id)}"'));
 });
