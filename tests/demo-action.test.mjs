@@ -1,2 +1,12 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {JSDOM} from 'jsdom';
-test('Apri demo non ripiega sulla versione completa quando il link demo manca',()=>{const d=new JSDOM('<section id="gestionaleSpotlight"></section>',{runScripts:'outside-only'}),w=d.window;w.onlineURL=x=>x||'';w.esc=x=>String(x||'');w.eval(readFileSync('gestionale-spotlight.js','utf8'));w.renderGestionaleSpotlight([{id:'g',name:'Simplex Manager',webUrl:'https://example.test/full'}]);assert.equal(w.document.querySelector('.spotlight-open-action'),null);assert.ok(w.document.querySelector('.spotlight-main-action'));d.window.close();});
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+test('la homepage commerciale non espone azioni demo del vecchio catalogo app',()=>{
+  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+  assert.ok(html.includes('id="contactForm"'));
+  assert.ok(html.includes('id="heroTitle"'));
+  assert.ok(!html.includes('gestionale-spotlight.js'));
+  assert.ok(!app.includes('renderGestionaleSpotlight'));
+});
