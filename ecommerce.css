@@ -1,53 +1,121 @@
-/* SimplexApp · landing page e-commerce */
-#homeView .catalog-search-strip,
-#homeView .category-panel,
-#homeView #catalogo,
-#homeView .featured-panel,
-#homeView .home-extras,
-#homeView #gestionaleSpotlight{display:none!important}
-#homeView .plans-panel{padding:22px 24px}
-#homeView .plans-panel>p{max-width:760px;margin:8px 6px 16px;color:#52617a;font-size:15px;line-height:1.6}
-#homeView .plans-panel .business-contact-link{display:inline-flex;margin:0 6px 5px}
-#homeView .business-panel{padding:22px 24px}
-#homeView .business-lead{max-width:760px;font-size:16px;line-height:1.6;color:#53617a}
-#homeView .business-grid article{min-height:145px}
-#homeView .business-grid article strong{font-size:17px}
-#homeView .business-grid article span{font-size:14px;line-height:1.5}
-#homeView .hero{min-height:360px;grid-template-columns:1fr;background:linear-gradient(125deg,#dff4ff 0%,#f7fbff 55%,#e8edff 100%)}
-#homeView .hero-copy{padding:44px 42px;max-width:760px}
-#homeView .hero-kicker{display:inline-block;margin-bottom:18px;color:#176fd0;font-size:12px;font-weight:850;letter-spacing:1.3px}
-#homeView .hero h1{max-width:720px;font-size:clamp(38px,6vw,58px);line-height:1.04;letter-spacing:-1.8px}
-#homeView .hero h1 b{color:#1477e8}
-#homeView .hero-description{max-width:600px;font-size:19px;line-height:1.55;color:#42516b}
-#homeView .hero-ctas{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:24px 0 18px}
-#homeView .hero-ctas .primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:14px;padding:13px 20px;font-weight:800;min-height:48px}
-#homeView .hero-secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:14px;background:#ffffffb8;color:#175cae;text-decoration:none;font-weight:750}
-#homeView .hero-platforms{display:flex;gap:9px;flex-wrap:wrap}
-#homeView .hero-platforms span{padding:7px 11px;border:1px solid #d5e5f7;border-radius:30px;background:#ffffffa8;color:#36516e;font-size:12px;font-weight:700}
-#homeView .home-benefits{max-width:650px;margin:16px auto 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-#homeView .home-benefits>div{display:flex;align-items:center;gap:9px;color:#3f5069;font-weight:750;font-size:14px;line-height:1.25}
-#homeView .home-benefits img{width:42px;height:42px;margin:0;flex:0 0 42px}
-#homeView .home-intro{text-align:center;max-width:760px;margin:20px auto 24px;padding:0 16px}
-#homeView .home-intro p{font-size:16px;line-height:1.6;color:#53617a}
-#homeView .desktop-links a{font-weight:700}
-#homeView .contact-panel{margin-top:18px}
-#homeView .contact-panel>summary{font-size:19px;font-weight:850}
-#homeView .contact-content>p{max-width:720px;line-height:1.6}
-#homeView .site-footer{margin-top:26px}
+/* SimplexApp · visual refresh 2026
+   Palette: midnight navy, electric blue, ice. Presentation only. */
+:root{
+  --sx-ink:#10233f;--sx-muted:#62728a;--sx-blue:#246bff;--sx-blue-dark:#1552d6;
+  --sx-navy:#071d3a;--sx-line:#e4eaf3;--sx-paper:#f5f8fc;--sx-white:#fff;
+}
+html[data-theme] body.catalog-refresh{background:var(--sx-paper);color:var(--sx-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+html[data-theme] .catalog-refresh #homeView .app-shell{max-width:1240px;padding:24px 38px 90px;gap:26px}
+html[data-theme] .catalog-refresh #homeView .cover{display:block;position:relative;overflow:visible;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+html[data-theme] .catalog-refresh #homeView .top{min-height:76px;margin:0 0 25px;padding:0 2px 18px;border-bottom:1px solid #e1e8f2;color:var(--sx-ink)}
+html[data-theme] .catalog-refresh #homeView .top .home-brand{width:260px;max-width:42%;flex-basis:260px;gap:12px}
+html[data-theme] .catalog-refresh #homeView .home-brand-logo{width:176px;height:auto;max-height:58px;object-fit:contain;object-position:left center}
+html[data-theme] .catalog-refresh #homeView .home-brand>div{display:none}
+html[data-theme] .catalog-refresh #homeView .desktop-links{display:flex;align-items:center;gap:30px}
+html[data-theme] .catalog-refresh #homeView .desktop-links a{font-size:13px;font-weight:700;color:#53647d;text-decoration:none;transition:color .2s}
+html[data-theme] .catalog-refresh #homeView .desktop-links a:hover{color:var(--sx-blue)}
+html[data-theme] .catalog-refresh #homeView .top-actions{gap:26px}
+html[data-theme] .catalog-refresh #homeView .top-admin{padding:11px 16px;border:1px solid #d5deeb;border-radius:11px;background:#fff;color:var(--sx-ink);font-size:12px;font-weight:750;box-shadow:0 3px 10px #10233f08}
+html[data-theme] .catalog-refresh #homeView .hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);align-items:center;min-height:450px;margin:0;padding:58px 54px;border:1px solid #173b6b;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 82% 18%,#1d5a9a 0,transparent 34%),linear-gradient(118deg,#071d3a 0%,#0b2d56 58%,#104779 100%);box-shadow:0 22px 55px #0b2d561c}
+html[data-theme] .catalog-refresh #homeView .hero:before{content:"";position:absolute;z-index:-1;width:470px;height:470px;right:5%;top:-54%;border:1px solid #ffffff20;border-radius:50%;box-shadow:0 0 0 48px #ffffff08,0 0 0 96px #ffffff06,0 0 0 144px #ffffff04}
+html[data-theme] .catalog-refresh #homeView .hero:after{content:"";position:absolute;z-index:-1;right:5.5%;top:50%;width:39%;height:66%;transform:translateY(-50%);border:1px solid #ffffff35;border-radius:20px;background:
+ linear-gradient(90deg,#ffffff10 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(#ffffff10 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(145deg,#ffffff22,#ffffff08);
+ box-shadow:0 22px 55px #00142f66,inset 0 1px #ffffff40}
+html[data-theme] .catalog-refresh #homeView .hero-copy{position:relative;z-index:1;grid-column:1;grid-row:1;max-width:590px;padding:0}
+html[data-theme] .catalog-refresh #homeView .hero-kicker{display:inline-flex;align-items:center;gap:9px;margin:0 0 21px;color:#a8c9ff;font-size:10px;font-weight:850;letter-spacing:1.8px}
+html[data-theme] .catalog-refresh #homeView .hero-kicker:before{content:"";width:22px;height:2px;background:#59a0ff;border-radius:2px}
+html[data-theme] .catalog-refresh #homeView .hero h1{max-width:570px;margin:0 0 20px;color:#fff;font-size:clamp(39px,4.6vw,59px);font-weight:780;line-height:1.02;letter-spacing:-2.5px}
+html[data-theme] .catalog-refresh #homeView .hero h1 b{color:#7fb2ff;font-weight:780}
+html[data-theme] .catalog-refresh #homeView .hero-description{max-width:500px;margin:0;color:#d0def0;font-size:16px;line-height:1.75}
+html[data-theme] .catalog-refresh #homeView .hero-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:29px 0 0}
+html[data-theme] .catalog-refresh #homeView .hero-ctas .primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:50px;padding:14px 21px;border:0;border-radius:12px;background:linear-gradient(135deg,#3985ff,#2164ed);color:#fff;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 10px 24px #1764f65c;transition:transform .2s,box-shadow .2s}
+html[data-theme] .catalog-refresh #homeView .hero-ctas .primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px #1764f66b}
+html[data-theme] .catalog-refresh #homeView .hero-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff0b;color:#e5efff;font-size:13px;font-weight:700;text-decoration:none}
+html[data-theme] .catalog-refresh #homeView .hero-platforms{display:flex;flex-wrap:wrap;gap:17px;margin-top:27px;color:#b9cce6;font-size:11px;font-weight:650}
+html[data-theme] .catalog-refresh #homeView .hero-platforms span+span{padding-left:17px;border-left:1px solid #ffffff35}
+html[data-theme] .catalog-refresh #homeView .home-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:790px;margin:25px auto 16px;padding:0 12px}
+html[data-theme] .catalog-refresh #homeView .home-benefits>div{display:flex;align-items:center;gap:11px;color:#354966;font-size:13px;font-weight:750;line-height:1.35}
+html[data-theme] .catalog-refresh #homeView .home-benefits img{width:38px;height:38px;flex:0 0 38px;margin:0;padding:8px;border:1px solid #e2eaf5;border-radius:12px;background:#fff;object-fit:contain;box-shadow:0 4px 12px #163c6810}
+html[data-theme] .catalog-refresh #homeView .home-intro{max-width:850px;margin:18px auto 28px;padding:0 16px;text-align:center}
+html[data-theme] .catalog-refresh #homeView .home-intro p{color:#66768d;font-size:15px;line-height:1.75}
+html[data-theme] .catalog-refresh #homeView .business-panel,
+html[data-theme] .catalog-refresh #homeView .plans-panel,
+html[data-theme] .catalog-refresh #homeView .contact-panel{margin-top:20px;padding:30px 32px;border:1px solid #e5ebf3;border-radius:22px;background:#fff;box-shadow:0 10px 30px #102d5008}
+html[data-theme] .catalog-refresh #homeView .section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px}
+html[data-theme] .catalog-refresh #homeView .section-head h2{display:flex;align-items:center;gap:11px;margin:0;color:#142b4b;font-size:22px;font-weight:800;letter-spacing:-.7px;line-height:1.25}
+html[data-theme] .catalog-refresh #homeView .section-head h2 img{width:30px;height:30px;object-fit:contain}
+html[data-theme] .catalog-refresh #homeView .section-mascot{width:112px;height:auto;opacity:.85}
+html[data-theme] .catalog-refresh #homeView .section-eyebrow{display:block;margin:4px 0 9px;color:var(--sx-blue);font-size:10px;font-weight:850;letter-spacing:1.5px}
+html[data-theme] .catalog-refresh #homeView .business-lead{max-width:760px;margin:0 0 23px;color:#66768d;font-size:15px;line-height:1.7}
+html[data-theme] .catalog-refresh #homeView .business-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+html[data-theme] .catalog-refresh #homeView .business-grid article{display:flex;align-items:flex-start;gap:13px;min-height:142px;padding:20px 17px;border:1px solid #e8eef6;border-radius:16px;background:linear-gradient(145deg,#fff,#f8faff)}
+html[data-theme] .catalog-refresh #homeView .business-grid .business-icon{width:40px;height:40px;flex:0 0 40px;padding:8px;border-radius:12px;background:#edf4ff;object-fit:contain}
+html[data-theme] .catalog-refresh #homeView .business-grid article strong{display:block;margin:2px 0 7px;color:#193454;font-size:15px;font-weight:800}
+html[data-theme] .catalog-refresh #homeView .business-grid article span{display:block;color:#697a90;font-size:12px;line-height:1.65}
+html[data-theme] .catalog-refresh #homeView .business-contact-link{display:inline-flex;align-items:center;gap:9px;margin:22px 0 0;color:var(--sx-blue);font-size:13px;font-weight:800;text-decoration:none}
+html[data-theme] .catalog-refresh #homeView .plans-panel>p{max-width:760px;margin:0;color:#697a90;font-size:14px;line-height:1.75}
+html[data-theme] .catalog-refresh #homeView .plans-panel .business-contact-link{margin-top:16px}
+html[data-theme] .catalog-refresh #homeView .contact-panel>summary{color:#173251;font-size:19px;font-weight:800}
+html[data-theme] .catalog-refresh #homeView .contact-content>p{max-width:740px;color:#6b7b91;font-size:14px;line-height:1.7}
+html[data-theme] .catalog-refresh #homeView .contact-content label{color:#314963;font-weight:700}
+html[data-theme] .catalog-refresh #homeView .contact-content input,
+html[data-theme] .catalog-refresh #homeView .contact-content select,
+html[data-theme] .catalog-refresh #homeView .contact-content textarea{border:1px solid #dce5f0;border-radius:11px;background:#fbfcfe;color:#18324f}
+html[data-theme] .catalog-refresh #homeView .contact-content input:focus,
+html[data-theme] .catalog-refresh #homeView .contact-content select:focus,
+html[data-theme] .catalog-refresh #homeView .contact-content textarea:focus{outline:3px solid #246bff25;border-color:#246bff}
+html[data-theme] .catalog-refresh #homeView .contact-ack{color:#65758a}
+html[data-theme] .catalog-refresh #homeView .site-footer{display:flex;align-items:center;gap:15px;margin-top:27px;padding:22px 4px;border-top:1px solid #e1e8f2;color:#708097;font-size:12px}
+html[data-theme] .catalog-refresh #homeView .site-footer small{color:#9aa7b8}
+html[data-theme] .catalog-refresh #homeView .admin-entry{margin-left:auto;border:0;background:transparent;color:#60728a;font-size:12px;font-weight:700}
+html[data-theme] .catalog-refresh #homeView .primary{background:var(--sx-blue);color:#fff;border:0;border-radius:11px;box-shadow:none}
 body>nav{display:none!important}
+@media(max-width:850px){
+ html[data-theme] .catalog-refresh #homeView .app-shell{padding:18px 22px 80px}
+ html[data-theme] .catalog-refresh #homeView .hero{grid-template-columns:1fr;min-height:410px;padding:45px 38px}
+ html[data-theme] .catalog-refresh #homeView .hero-copy{max-width:65%}
+ html[data-theme] .catalog-refresh #homeView .hero:after{right:4%;width:33%;height:58%}
+ html[data-theme] .catalog-refresh #homeView .business-grid{grid-template-columns:1fr}
+ html[data-theme] .catalog-refresh #homeView .business-grid article{min-height:0}
+}
 @media(max-width:600px){
- #homeView .hero{min-height:0;border-radius:22px}
- #homeView .hero-copy{padding:28px 20px 24px}
- #homeView .hero-kicker{font-size:10px;letter-spacing:.8px;margin-bottom:13px}
- #homeView .hero h1{font-size:clamp(30px,8vw,40px);letter-spacing:-1px}
- #homeView .hero-description{font-size:15px}
- #homeView .hero-ctas{gap:8px;margin:18px 0 14px}
- #homeView .hero-ctas .primary,#homeView .hero-secondary{font-size:13px;padding:11px 13px}
- #homeView .home-benefits{gap:8px;margin:12px 4px}
- #homeView .home-benefits>div{font-size:11px;gap:5px}
- #homeView .home-benefits img{width:31px;height:31px;flex-basis:31px}
- #homeView .business-panel,#homeView .plans-panel{padding:15px 13px}
- #homeView .business-grid{grid-template-columns:1fr}
- #homeView .business-grid article{min-height:0}
- #homeView .plans-panel>p{font-size:13px}
+ html[data-theme] .catalog-refresh #homeView .app-shell{padding:13px 13px 70px}
+ html[data-theme] .catalog-refresh #homeView .top{min-height:58px;margin-bottom:15px;padding-bottom:13px}
+ html[data-theme] .catalog-refresh #homeView .top .home-brand{max-width:42%;width:42%;flex-basis:42%}
+ html[data-theme] .catalog-refresh #homeView .home-brand-logo{width:138px;max-height:44px}
+ html[data-theme] .catalog-refresh #homeView .desktop-links{display:none}
+ html[data-theme] .catalog-refresh #homeView .top-actions{gap:8px}
+ html[data-theme] .catalog-refresh #homeView .top-admin{padding:9px 10px;font-size:10px}
+ html[data-theme] .catalog-refresh #homeView .hero{display:block;min-height:0;padding:34px 22px 31px;border-radius:21px}
+ html[data-theme] .catalog-refresh #homeView .hero:before{width:300px;height:300px;right:-30%;top:-30%}
+ html[data-theme] .catalog-refresh #homeView .hero:after{right:-22px;top:auto;bottom:-38px;width:58%;height:34%;opacity:.42;transform:none}
+ html[data-theme] .catalog-refresh #homeView .hero-copy{max-width:100%}
+ html[data-theme] .catalog-refresh #homeView .hero-kicker{margin-bottom:16px;font-size:9px;letter-spacing:1.2px}
+ html[data-theme] .catalog-refresh #homeView .hero h1{font-size:clamp(36px,10vw,46px);letter-spacing:-1.7px}
+ html[data-theme] .catalog-refresh #homeView .hero-description{max-width:100%;font-size:14px;line-height:1.65}
+ html[data-theme] .catalog-refresh #homeView .hero-ctas{gap:9px;margin-top:22px}
+ html[data-theme] .catalog-refresh #homeView .hero-ctas .primary{min-height:46px;padding:12px 14px;font-size:12px}
+ html[data-theme] .catalog-refresh #homeView .hero-secondary{min-height:44px;padding:10px 12px;font-size:11px}
+ html[data-theme] .catalog-refresh #homeView .hero-platforms{gap:9px;margin-top:21px;font-size:9px}
+ html[data-theme] .catalog-refresh #homeView .hero-platforms span+span{padding-left:9px}
+ html[data-theme] .catalog-refresh #homeView .home-benefits{gap:8px;margin:17px 0 12px;padding:0 2px}
+ html[data-theme] .catalog-refresh #homeView .home-benefits>div{gap:6px;font-size:10px}
+ html[data-theme] .catalog-refresh #homeView .home-benefits img{width:29px;height:29px;flex-basis:29px;padding:5px;border-radius:9px}
+ html[data-theme] .catalog-refresh #homeView .home-intro{margin:14px auto 20px;padding:0 5px}
+ html[data-theme] .catalog-refresh #homeView .home-intro p{font-size:13px}
+ html[data-theme] .catalog-refresh #homeView .business-panel,
+ html[data-theme] .catalog-refresh #homeView .plans-panel,
+ html[data-theme] .catalog-refresh #homeView .contact-panel{margin-top:14px;padding:20px 16px;border-radius:17px}
+ html[data-theme] .catalog-refresh #homeView .section-head h2{font-size:17px}
+ html[data-theme] .catalog-refresh #homeView .section-mascot{width:76px}
+ html[data-theme] .catalog-refresh #homeView .business-lead{font-size:13px}
+ html[data-theme] .catalog-refresh #homeView .business-grid article{gap:11px;padding:15px 13px}
+ html[data-theme] .catalog-refresh #homeView .business-grid .business-icon{width:34px;height:34px;flex-basis:34px}
+ html[data-theme] .catalog-refresh #homeView .business-grid article strong{font-size:13px}
+ html[data-theme] .catalog-refresh #homeView .business-grid article span{font-size:11px}
+ html[data-theme] .catalog-refresh #homeView .plans-panel>p{font-size:12px}
+ html[data-theme] .catalog-refresh #homeView .contact-panel>summary{font-size:16px}
+ html[data-theme] .catalog-refresh #homeView .site-footer{gap:9px;font-size:10px}
 }
