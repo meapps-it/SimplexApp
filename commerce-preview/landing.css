@@ -19,6 +19,7 @@ a:focus-visible { outline: 3px solid #87a7fe; outline-offset: 5px }
 .hero h1 { margin: 0; font-size: clamp(2.85rem, 8.6vw, 6.8rem); line-height: .96; letter-spacing: -.075em; font-weight: 780 }
 .hero em { font-style: normal; color: #a7bcff }
 .hero p { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 2vw, 1.22rem); margin: 20px 0 22px }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px }
 .primary { display: inline-flex; gap: 14px; align-items: center; border-radius: 8px; padding: 12px 17px; background: #e8efff; color: #172958; font-weight: 720; text-decoration: none; text-align: left }
 .primary:hover { background: #bfd0ff }
 .cover { display: block; width: 100%; max-width: 900px; height: auto; aspect-ratio: 16/9; object-fit: cover; background: #282f42; border: 1px solid #ffffff36; border-radius: 16px; margin-block: clamp(32px, 6vw, 66px) }

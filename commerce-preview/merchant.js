@@ -2,6 +2,7 @@ import { $, button, catalogLink, cents, db, field, formatPrice, image, money, no
 
 const shopForm = $('shop-form')
 const orderForm = $('order-form')
+if (location.hash === '#register') $('registration').open = true
 const statuses = { new: 'Nuovo', confirmed: 'Confermato', completed: 'Completato', cancelled: 'Annullato' }
 let stores = []
 let store = null
@@ -19,6 +20,7 @@ function action(control, work, success = '') {
     if (store) $('management').inert = true
     $('shops').disabled = true
     $('new-shop').disabled = true
+    $('logout').disabled = true
     $('shop-form').inert = control.form !== shopForm
     notice('')
     try {
@@ -40,6 +42,7 @@ function action(control, work, success = '') {
       $('management').inert = false
       $('shops').disabled = false
       $('new-shop').disabled = false
+      $('logout').disabled = false
       $('shop-form').inert = false
     }
   }
@@ -364,9 +367,11 @@ if (!db) {
     await showSession(auth.session)
   })
   submit($('register'), async data => {
-    await result(db.auth.signUp({ ...data, options: { emailRedirectTo: redirect } }))
+    const registration = await result(db.auth.signUp({ ...data, options: { emailRedirectTo: redirect } }))
     $('register').reset()
-  }, 'Controlla la posta per confermare il tuo indirizzo email.')
+    if (registration.session) await showSession(registration.session)
+    else notice('Controlla la posta per confermare il tuo indirizzo email.')
+  })
   $('recover').onclick = action($('recover'), async () => {
     const email = field($('login'), 'email')
     if (!email.reportValidity()) return

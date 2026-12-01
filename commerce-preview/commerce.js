@@ -2,7 +2,9 @@ import { createClient } from '@supabase/supabase-js'
 
 const configUrl = new URL('./commerce-config.json', window.location.href)
 const config = await fetch(configUrl).then(response => response.ok ? response.json() : null).catch(() => null)
-const options = { auth: { storageKey: 'simplexapp-commerce-auth', flowType: 'pkce' } }
+const storefront = document.body.classList.contains('storefront')
+const storageKey = storefront ? 'simplexapp-commerce-buyer-auth' : 'simplexapp-commerce-auth'
+const options = { auth: { storageKey, flowType: 'pkce' } }
 
 const url = import.meta.env.VITE_COMMERCE_URL || config?.url
 const publishableKey = import.meta.env.VITE_COMMERCE_PUBLISHABLE_KEY || config?.publishableKey
