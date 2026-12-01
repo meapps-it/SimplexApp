@@ -1,24 +1,24 @@
-# SimplexApp Commerce — MVP
-## Scope
-Separate commerce application; existing SimplexApp production and VG remain untouched until release approval. Local demo is not production.
-## Backend
-Use a dedicated backend project for commerce, not the existing VG or SimplexApp production database. Authentication via verified email. Each store has an immutable owner ID linked to the authenticated user. Products belong to a store. Private drafts are owner-only; public reads expose only published stores and published products. Customer details and orders are never publicly readable. Enable row-level authorization for all exposed tables and storage objects. Never expose privileged keys.
-## Data model
-- stores: id, owner_id, slug (unique), name, description, published, timestamps.
-- products: id, store_id, name, description, category, price_minor, currency, published, timestamps.
-- variants: id, product_id, sku, attributes, price_minor, stock.
-- orders: id, store_id, status, currency, totals, timestamps.
-- order_items: order_id, product reference, immutable title and price snapshots, quantity.
-- customer contact details: restricted to authorized store owners and trusted checkout service.
-- subscriptions: store owner, provider customer/subscription IDs, status; changes only through verified server webhooks.
-## Release gates
-1. Create isolated staging backend; verify email authentication and recovery.
-2. Implement tenant policies and test anonymous access and cross-tenant read/write denial with two independent accounts.
-3. Build real merchant CRUD, image upload and public slug routes.
-4. Implement server-side checkout with validated prices, quantity, ownership, abuse protection and atomic writes.
-5. Verify mobile UI, accessibility, backup/restore and error handling.
-6. Implement privacy information, terms, retention, merchant responsibilities and applicable commerce obligations before real customer data.
-7. Add subscription billing only after choosing pricing, provider configuration and testing webhook signatures and idempotency.
-8. Deploy to separate staging URL; verify all flows before moving production domain.
-## Current limitations
-Prototype uses browser-local storage and external HTTPS image URLs. No real accounts, shared data, checkout, subscriptions or public store routes. No browser tests or live deployment completed.
+# SimplexApp Commerce
+
+L’applicazione separata in questa cartella si compila con `npm ci && npm run build`. Vite scrive in `dist/`. Il sito attuale e il catalogo Vanity & Glamour hanno percorsi e backend indipendenti.
+
+## Ambiente di prova
+
+1. Crea un progetto Supabase dedicato in UE e applica la migrazione in `supabase/migrations/`.
+2. In Auth abilita email e conferma email. Imposta almeno 12 caratteri per le password, un SMTP di prova e gli URL di reindirizzamento del gestionale e della vetrina. Per vetrine con indirizzo dinamico usa un pattern di redirect limitato all’host di staging e verifica che preservi `?negozio=...`.
+3. Imposta `VITE_COMMERCE_URL` e `VITE_COMMERCE_PUBLISHABLE_KEY` prima della build oppure sostituisci `dist/commerce-config.json` nel deploy con `{"url":"https://PROJECT.supabase.co","publishableKey":"..."}`. Il JSON è pubblico e accetta solo la chiave pubblicabile. I link email con PKCE si aprono nello stesso browser da cui sono stati richiesti.
+4. Verifica registrazione, conferma, recupero, vetrina, ordine cliente e aggiornamento dal gestionale su due account distinti. Usa dati fittizi fino al collaudo.
+
+## Dati e ordini
+
+Il proprietario autenticato gestisce solo i propri negozi. Le chiavi esterne composte impediscono riferimenti tra negozi e le policy RLS limitano le letture e le scritture private. Il catalogo pubblico usa una funzione con campi espliciti e mostra soltanto prodotti pubblicati. L’immagine del prodotto è un URL HTTPS.
+
+Il cliente accede con un link email prima di inviare l’ordine. Il database ricava l’email da Auth, usa prezzi e disponibilità del server e registra ordine, righe e scorte in una transazione. La quantità disponibile viene decrementata per le varianti e ripristinata all’annullamento. I prodotti senza varianti non hanno scorte gestite. Il pagamento e la consegna si concordano con il commerciante. Il limite base è cinque ordini per cliente e negozio ogni 24 ore. Verifica limiti Auth, protezione antiabuso, backup e ripristino prima di usare dati reali.
+
+## Abbonamenti Stripe
+
+La tabella `subscriptions` riserva gli identificativi Stripe e lo stato per ciascun negozio. Il gestionale può leggere lo stato. L’attivazione richiede la scelta del prezzo, Checkout in modalità abbonamento, Customer Portal e un webhook server che verifichi la firma, elabori gli eventi una volta sola e sincronizzi il record con Stripe. Segreti Stripe e credenziali Supabase privilegiate devono risiedere solo nel backend. Le sottoscrizioni della piattaforma e i pagamenti degli ordini dei singoli negozi sono flussi separati.
+
+## Test
+
+`npm test` nella cartella commerce esegue la migrazione su PostgreSQL locale tramite PGlite e verifica l’isolamento tra commercianti, le letture pubbliche, il checkout, l’integrità dei prezzi e il ripristino delle scorte. Il test locale simula i claim Auth, quindi consegna email e login effettivo richiedono il progetto di prova.

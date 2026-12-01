@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Catalogo · SimplexApp</title>
+  <link rel="stylesheet" href="./commerce.css">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+  <header><a href="./index.html"><img src="../assets/simplexapp-header-horizontal.webp" alt="SimplexApp"></a></header>
+  <main>
+    <output id="notice" role="status" aria-live="polite">Caricamento catalogo…</output>
+    <section id="public-shop" hidden>
+      <h1 id="shop-name"></h1>
+      <p id="shop-description"></p>
+      <label>Cerca nel catalogo <input id="query" type="search" maxlength="120"></label>
+      <div id="catalog" class="grid"></div>
+      <section id="basket" hidden>
+        <h2>Carrello</h2>
+        <div id="basket-items"></div>
+        <p id="basket-total"></p>
+        <form id="buyer-auth" hidden>
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <button>Invia link di accesso</button>
+        </form>
+        <form id="checkout" hidden>
+          <label>Nome e cognome <input name="name" autocomplete="name" maxlength="120" required></label>
+          <p>Il negozio riceverà il tuo ordine e potrà contattarti via email. Il pagamento si concorda con il negozio.</p>
+          <button>Invia ordine</button>
+        </form>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
