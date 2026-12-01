@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Gestionale negozi · SimplexApp</title>
   <link rel="stylesheet" href="./commerce.css">
+  <link rel="stylesheet" href="./control-panel.css">
   <script type="module" src="./merchant.js"></script>
 </head>
 <body>
@@ -44,14 +45,25 @@
         <button>Salva password</button>
       </form>
     </section>
-    <div id="dashboard" hidden>
-      <div class="actions">
+    <div id="dashboard" class="control-panel" hidden>
+      <nav class="panel-nav" aria-label="Pannello di controllo">
+        <strong>Pannello di controllo</strong>
+        <a href="#store-settings">Negozio</a>
+        <a href="#shop-products" data-management-link hidden>Prodotti</a>
+        <a href="#shop-variants" data-management-link hidden>Varianti</a>
+        <a href="#shop-customers" data-management-link hidden>Clienti</a>
+        <a href="#shop-orders" data-management-link hidden>Ordini</a>
+        <a href="#shop-billing" data-management-link hidden>Abbonamento</a>
+      </nav>
+      <div class="panel-content">
+      <div class="actions panel-toolbar">
         <label>Negozio <select id="shops"></select></label>
         <button id="new-shop" class="secondary">Nuovo negozio</button>
         <button id="logout" class="secondary">Esci</button>
       </div>
-      <section>
-        <h2>Impostazioni vetrina</h2>
+      <section id="store-settings">
+        <h2 id="store-settings-title">Crea il tuo negozio</h2>
+        <div class="store-setup">
         <form id="shop-form">
           <div class="fields">
             <label>Nome <input name="name" required maxlength="80"></label>
@@ -62,10 +74,17 @@
           <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
           <button>Salva negozio</button>
         </form>
+        <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
+          <small>Anteprima vetrina</small>
+          <h3 id="preview-name">Il mio negozio</h3>
+          <p id="preview-description"></p>
+          <small id="preview-address"></small>
+        </aside>
+        </div>
         <a id="catalog-link" hidden>Apri catalogo pubblico</a>
       </section>
       <div id="management" hidden>
-        <section>
+        <section id="shop-products">
           <h2>Prodotti</h2>
           <form id="product-form">
             <div class="fields">
@@ -80,7 +99,7 @@
           </form>
           <div id="products" class="grid"></div>
         </section>
-        <section>
+        <section id="shop-variants">
           <h2>Varianti</h2>
           <form id="variant-form">
             <div class="fields">
@@ -94,7 +113,7 @@
           </form>
           <ul id="variants"></ul>
         </section>
-        <section>
+        <section id="shop-customers">
           <h2>Clienti</h2>
           <form id="customer-form">
             <div class="fields">
@@ -105,7 +124,7 @@
           </form>
           <ul id="customers"></ul>
         </section>
-        <section>
+        <section id="shop-orders">
           <h2>Ordini</h2>
           <form id="order-form">
             <label>Cliente <select name="customer" required></select></label>
@@ -118,10 +137,11 @@
             <button type="button" class="secondary" id="orders-next" hidden>Ordini precedenti</button>
           </div>
         </section>
-        <section>
+        <section id="shop-billing">
           <h2>Abbonamento SimplexApp</h2>
           <p id="billing"></p>
         </section>
+      </div>
       </div>
     </div>
   </main>

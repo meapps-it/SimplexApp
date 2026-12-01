@@ -31,7 +31,7 @@ h1 em { font-weight: inherit }
 .shop-identity strong, .product-caption strong { display: block; font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.15 }
 .shop-identity small, .product-caption small, .sample { color: var(--muted); font-size: .75rem }
 .sample { border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px }
-.product-image { display: block; background: #ded2bd; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 6px }
+.product-image { display: block; background: #ded2bd; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px }
 .product-caption { padding-top: 12px }
 .product-caption span { align-self: end; white-space: nowrap; font-size: .95rem }
 .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 46px; border-top: 1px solid var(--line); padding-block: 27px 48px }

@@ -143,14 +143,26 @@ function resetForms() {
   orderPage = 0
 }
 
+function previewStore() {
+  const { name, description, slug, accent } = values(shopForm)
+  $('preview-name').textContent = name.trim() || 'Il mio negozio'
+  $('preview-description').textContent = description.trim()
+  $('preview-address').textContent = slug.trim() ? 'Indirizzo catalogo: ' + slug.trim() : ''
+  $('store-preview').style.setProperty('--store-accent', accent)
+}
+shopForm.addEventListener('input', previewStore)
+
 async function selectStore(id) {
   store = stores.find(item => item.id === id) || null
   $('shops').value = store?.id || ''
   $('management').hidden = true
   $('catalog-link').hidden = !store?.published
   resetForms()
+  $('store-settings-title').textContent = store ? 'Impostazioni vetrina' : 'Crea il tuo negozio'
+  for (const link of document.querySelectorAll('[data-management-link]')) link.hidden = !store
+  if (store) editFields(shopForm, store)
+  previewStore()
   if (!store) return
-  editFields(shopForm, store)
   $('catalog-link').href = catalogLink(store.slug)
   await refresh()
   $('management').hidden = false
