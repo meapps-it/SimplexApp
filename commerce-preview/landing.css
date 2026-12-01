@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+  --canvas: #f5f2eb;
+  --paper: #fffcf7;
+  --ink: #172a3d;
+  --muted: #4e5861;
+  --line: #ded8cd;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0 }
+.frame { width: min(1220px, calc(100% - 88px)); margin-inline: auto }
+.site-header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line) }
+.brand { display: block }
+.brand img { display: block; width: auto; height: auto; max-width: 172px; max-height: 46px }
+.access { color: var(--ink); font-size: .9rem; font-weight: 650; text-decoration: none; text-align: right }
+.access:hover { text-decoration: underline }
+a:focus-visible { outline: 3px solid #a85830; outline-offset: 5px }
+.hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: clamp(36px, 7vw, 106px); padding-block: clamp(45px, 7vw, 100px) }
+h1, h2, .shop-identity strong, .product-caption strong { font-family: Georgia, 'Times New Roman', serif; font-weight: 400 }
+h1 { margin: 0; font-size: clamp(3.1rem, 6.35vw, 6.1rem); line-height: .96; letter-spacing: -.066em }
+h1 em { font-weight: inherit }
+.intro p { margin: 28px 0 24px; max-width: 390px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.17rem) }
+.primary { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 13px 18px; border-radius: 6px; background: var(--ink); color: white; font-size: .94rem; font-weight: 650; text-decoration: none }
+.primary:hover { background: #294c70 }
+.showcase { padding: 15px; margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: 0 18px 44px #30271914 }
+.shop-head, .product-caption { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 10px 7px }
+.shop-head { flex-wrap: wrap; padding-bottom: 15px }
+.shop-identity strong, .product-caption strong { display: block; font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.15 }
+.shop-identity small, .product-caption small, .sample { color: var(--muted); font-size: .75rem }
+.sample { border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px }
+.product-image { display: block; background: #ded2bd; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 6px }
+.product-caption { padding-top: 12px }
+.product-caption span { align-self: end; white-space: nowrap; font-size: .95rem }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 46px; border-top: 1px solid var(--line); padding-block: 27px 48px }
+.features h2 { margin: 0 0 8px; font-size: clamp(1.38rem, 2.2vw, 1.9rem); line-height: 1.15 }
+.features p { margin: 0; color: var(--muted); font-size: .94rem; max-width: 33ch }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-block: 15px 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem }
+@media (max-width: 760px) {
+  .frame { width: calc(100% - 40px) }
+  .site-header { min-height: 69px }
+  .brand img { max-width: 128px }
+  .access { font-size: .81rem }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-block: 40px }
+  h1 { font-size: clamp(2.6rem, 10.4vw, 4.8rem) }
+  .intro p { margin-block: 19px }
+  .showcase { padding: 10px }
+  .features { grid-template-columns: minmax(0, 1fr); gap: 24px }
+}
