@@ -160,6 +160,7 @@ async function selectStore(id) {
   resetForms()
   $('store-settings-title').textContent = store ? 'Impostazioni vetrina' : 'Crea il tuo negozio'
   for (const link of document.querySelectorAll('[data-management-link]')) link.hidden = !store
+  $('dashboard').dispatchEvent(new Event('panel-availability'))
   if (store) editFields(shopForm, store)
   previewStore()
   if (!store) return
@@ -310,7 +311,10 @@ for (const [id, delta] of [['orders-back', -1], ['orders-next', 1]]) {
   })
 }
 $('shops').onchange = action($('shops'), () => selectStore($('shops').value))
-$('new-shop').onclick = action($('new-shop'), () => selectStore(''))
+$('new-shop').onclick = action($('new-shop'), () => {
+  location.hash = 'store-settings'
+  return selectStore('')
+})
 
 submit(shopForm, async data => {
   const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, published: data.published === 'on' }

@@ -4,42 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#f5f2eb">
+  <meta name="theme-color" content="#101a30">
   <title>SimplexApp | Il tuo negozio online</title>
   <link rel="stylesheet" href="./landing.css">
 </head>
 <body>
-  <header class="site-header frame">
-    <a class="brand" href="./index.html" aria-label="SimplexApp, pagina iniziale">
-      <img src="../assets/simplexapp-header-horizontal.webp" alt="SimplexApp" width="172" height="48">
-    </a>
-    <a class="access" href="./gestionale.html">Accedi al gestionale <span aria-hidden="true">→</span></a>
+  <header class="frame site-header">
+    <a class="brand" href="./index.html"><img src="../assets/simplexapp-header-horizontal.webp" alt="SimplexApp"></a>
+    <a class="access" href="./gestionale.html">Accedi al gestionale</a>
   </header>
-  <main class="frame">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="intro">
-        <h1 id="hero-title">Il tuo negozio,<br><em>anche online.</em></h1>
-        <p>Metti online il tuo catalogo e gestisci prodotti, clienti e ordini da un unico posto. Per piccoli negozi, artigiani e attività indipendenti.</p>
-        <a class="primary" href="./demo.html">Prova la demo del catalogo <span aria-hidden="true">→</span></a>
-      </div>
-      <figure class="showcase">
-        <div class="shop-head">
-          <div class="shop-identity"><strong>Bottega Argilla</strong><small>Piccole serie fatte a mano</small></div>
-          <span class="sample">Esempio di vetrina</span>
-        </div>
-        <img class="product-image" src="./bottega.webp" alt="Tazza in ceramica color sabbia con piattino" width="900" height="506" fetchpriority="high">
-        <figcaption class="product-caption">
-          <div><small>Ceramica da tavola</small><strong>Tazza Terra</strong></div>
-          <span>24,00 €</span>
-        </figcaption>
-      </figure>
+  <main>
+    <section class="frame hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Apri il tuo<br>negozio <em>online.</em></h1>
+      <p>Crea la tua vetrina e gestisci prodotti, clienti e ordini con SimplexApp.</p>
+      <a class="primary" href="./demo.html">Prova il pannello di controllo <span aria-hidden="true">→</span></a>
+      <img class="cover" src="./negozio.webp" alt="Bottega indipendente con prodotti e pacchi pronti sul bancone" width="1152" height="648" fetchpriority="high">
     </section>
-    <section class="features" aria-label="Funzioni di SimplexApp">
-      <article><h2>Una vetrina tutta tua</h2><p>Scegli nome e colori, pubblica il catalogo e condividi il suo indirizzo.</p></article>
-      <article><h2>Prodotti e scorte</h2><p>Organizza foto, prezzi e varianti. Controlla la disponibilità dal gestionale.</p></article>
-      <article><h2>Clienti e ordini</h2><p>Raccogli gli ordini dalla vetrina e segui ogni richiesta fino alla consegna.</p></article>
+    <section class="features">
+      <div class="frame features-layout">
+        <h2>Gli strumenti per il tuo negozio</h2>
+        <dl>
+          <div><dt>Vetrina</dt><dd>Pubblica il catalogo con i tuoi colori e un indirizzo da condividere.</dd></div>
+          <div><dt>Prodotti</dt><dd>Carica le foto tramite URL e organizza prezzi, varianti e disponibilità.</dd></div>
+          <div><dt>Clienti e ordini</dt><dd>Raccogli gli ordini dalla vetrina e seguili dal gestionale.</dd></div>
+        </dl>
+      </div>
     </section>
   </main>
-  <footer class="frame site-footer"><strong>SimplexApp</strong><span>Anteprima di collaudo</span></footer>
+  <footer class="frame site-footer"><strong>SimplexApp</strong><span>Ambiente di prova</span></footer>
 </body>
 </html>
