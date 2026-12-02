@@ -11,7 +11,7 @@ L’applicazione separata in questa cartella si compila con `npm ci && npm run b
 
 ## Dati e ordini
 
-Il proprietario autenticato gestisce solo i propri negozi. Le chiavi esterne composte impediscono riferimenti tra negozi e le policy RLS limitano le letture e le scritture private. Il catalogo pubblico usa una funzione con campi espliciti e mostra soltanto prodotti pubblicati. L’immagine del prodotto è un URL HTTPS.
+Il proprietario autenticato gestisce solo i propri negozi. Le chiavi esterne composte impediscono riferimenti tra negozi e le policy RLS limitano le letture e le scritture private. Il catalogo pubblico usa una funzione con campi espliciti e mostra soltanto prodotti pubblicati. Copertine e foto dei prodotti vengono caricate nel bucket privato `commerce-images`. La vetrina richiede URL firmati soltanto per immagini di contenuti pubblicati. I prodotti esistenti possono ancora mostrare il loro URL HTTPS.
 
 Il cliente accede con un link email prima di inviare l’ordine. Il database ricava l’email da Auth, usa prezzi e disponibilità del server e registra ordine, righe e scorte in una transazione. La quantità disponibile viene decrementata per le varianti e ripristinata all’annullamento. I prodotti senza varianti non hanno scorte gestite. Il pagamento e la consegna si concordano con il commerciante. Il limite base è cinque ordini per cliente e negozio ogni 24 ore. Verifica limiti Auth, protezione antiabuso, backup e ripristino prima di usare dati reali.
 

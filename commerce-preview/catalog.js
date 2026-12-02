@@ -1,4 +1,5 @@
 import { $, button, db, image, money, node, notice, result, values } from './commerce.js'
+import { photoUrls } from './photos.js'
 
 const slug = new URLSearchParams(location.search).get('negozio') || ''
 
@@ -8,6 +9,12 @@ async function catalog() {
   const store = await result(db.rpc('commerce_catalog', { store_slug: slug }))
   if (!store) return notice('Catalogo non disponibile.', true)
 
+  const photos = await photoUrls([store.cover_path, ...store.products.map(product => product.image_path)])
+  const cover = photos.get(store.cover_path)
+  if (cover) {
+    $('shop-cover').src = cover
+    $('shop-cover').hidden = false
+  }
   $('shop-name').textContent = store.name
   $('shop-description').textContent = store.description
   document.title = store.name + ' · SimplexApp'
@@ -135,7 +142,7 @@ async function catalog() {
     const products = store.products.filter(p => [p.name, p.category, p.description].some(text => text.toLocaleLowerCase('it').includes(search)))
     const cards = products.map(product => {
       const card = node('article', '')
-      const photo = image(product.image_url, product.name)
+      const photo = image(photos.get(product.image_path) || product.image_url, product.name)
       if (photo) card.append(photo)
       card.append(node('h2', product.name), node('strong', money(product.price_minor)),
         node('p', product.category), node('p', product.description))

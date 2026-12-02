@@ -1,7 +1,11 @@
 import { $, authCallback, button, catalogLink, cents, db, field, formatPrice, image, money, node, notice, result, values } from './commerce.js'
+import { photoUrls, previewPhoto, uploadPhoto } from './photos.js'
 
 const shopForm = $('shop-form')
 const orderForm = $('order-form')
+const showCover = previewPhoto(field(shopForm, 'cover'), $('cover-preview'))
+const showProductPhoto = previewPhoto(field($('product-form'), 'photo'), $('product-photo-preview'))
+let displayedPhotos = new Map()
 if (location.hash === '#register') $('registration').open = true
 const statuses = { new: 'Nuovo', confirmed: 'Confermato', completed: 'Completato', cancelled: 'Annullato' }
 let stores = []
@@ -31,6 +35,7 @@ function action(control, work, success = '') {
         '23505': 'Questo indirizzo, nome variante o indirizzo email è già in uso.',
         '23503': 'Il record è collegato a un ordine e non può essere eliminato.',
         '23514': 'Controlla i valori inseriti.',
+        invalid_photo: 'Scegli una foto JPG, PNG, WebP o AVIF fino a 8 MB.',
         '42501': 'Operazione non autorizzata.',
         invalid_credentials: 'Email o password errata.',
         email_not_confirmed: 'Conferma l’indirizzo email prima di accedere.',
@@ -58,7 +63,7 @@ function options(select, rows, label, placeholder = 'Seleziona') {
 
 function editFields(form, record) {
   for (const input of form.elements) {
-    if (!input.name) continue
+    if (!input.name || input.type === 'file') continue
     if (input.type === 'checkbox') input.checked = !!record[input.name]
     else input.value = record[input.name] ?? ''
   }
@@ -72,6 +77,7 @@ function entity(key, table, title, payload) {
   const reset = () => {
     editing = null
     form.reset()
+    if (key === 'product') showProductPhoto()
     submitButton.textContent = 'Aggiungi ' + title
     cancel.hidden = true
     if (key === 'variant') field(form, 'product_id').disabled = false
@@ -79,6 +85,7 @@ function entity(key, table, title, payload) {
   cancel.onclick = reset
   submit(form, async data => {
     const row = payload(data)
+    if (key === 'product' && data.photo.size) row.image_path = await uploadPhoto(data.photo)
     if (editing) {
       await result(db.from(table).update(row).eq('id', editing).eq('store_id', store.id).select('id').single())
     } else {
@@ -95,6 +102,10 @@ function entity(key, table, title, payload) {
       actions.className = 'actions'
       const edit = button('Modifica', () => {
         editing = record.id
+        if (key === 'product') {
+          field(form, 'photo').value = ''
+          showProductPhoto(displayedPhotos.get(record.image_path) || record.image_url)
+        }
         editFields(form, { ...record, price: formatPrice(record.price_minor) })
         if (key === 'variant') field(form, 'product_id').disabled = true
         submitButton.textContent = 'Salva modifica'
@@ -119,7 +130,6 @@ const productEditor = entity('product', 'products', 'prodotto', data => ({
   name: data.name.trim(),
   category: data.category.trim(),
   description: data.description.trim(),
-  image_url: data.image_url.trim(),
   price_minor: cents(data.price),
   published: data.published === 'on'
 }))
@@ -137,6 +147,7 @@ const customerEditor = entity('customer', 'customers', 'cliente', data => ({
 
 function resetForms() {
   shopForm.reset()
+  showCover()
   productEditor.reset()
   variantEditor.reset()
   customerEditor.reset()
@@ -199,6 +210,10 @@ async function refresh() {
     result(scope('subscriptions', 'status').maybeSingle())
   ])
   if (id !== store?.id) return
+  const photos = await photoUrls([store.cover_path, ...products.map(product => product.image_path)])
+  if (id !== store?.id) return
+  displayedPhotos = photos
+  if (!field(shopForm, 'cover').files.length) showCover(photos.get(store.cover_path))
   model = { products, variants, customers, orders, subscription }
   render()
 }
@@ -206,7 +221,7 @@ async function refresh() {
 function render() {
   $('products').replaceChildren(...model.products.map(product => {
     const card = node('article', '')
-    const photo = image(product.image_url, product.name)
+    const photo = image(displayedPhotos.get(product.image_path) || product.image_url, product.name)
     if (photo) card.append(photo)
     card.append(node('h3', product.name), node('strong', money(product.price_minor)),
       node('p', product.category), node('p', product.published ? 'Pubblicato' : 'Bozza'),
@@ -321,6 +336,7 @@ $('new-shop').onclick = action($('new-shop'), () => {
 
 submit(shopForm, async data => {
   const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, published: data.published === 'on' }
+  if (data.cover.size) row.cover_path = await uploadPhoto(data.cover)
   const query = store ? db.from('stores').update(row).eq('id', store.id) : db.from('stores').insert(row)
   const saved = await result(query.select('id').single())
   await loadStores(saved.id)

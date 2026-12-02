@@ -72,10 +72,17 @@
             <label>Colore <input name="accent" type="color" value="#176be5"></label>
           </div>
           <label>Descrizione <textarea name="description" maxlength="500"></textarea></label>
+          <div class="photo-picker">
+            <span>Copertina del negozio</span>
+            <input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Copertina del negozio">Sfoglia</button>
+            <span data-photo-filename aria-live="polite"></span>
+          </div>
           <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
           <button>Salva negozio</button>
         </form>
         <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
+          <img id="cover-preview" class="cover-photo" alt="" hidden>
           <small>Anteprima vetrina</small>
           <h3 id="preview-name">Il mio negozio</h3>
           <p id="preview-description"></p>
@@ -94,7 +101,13 @@
               <label>Categoria <input name="category" maxlength="80"></label>
             </div>
             <label>Descrizione <textarea name="description" maxlength="1000"></textarea></label>
-            <label>URL immagine HTTPS <input name="image_url" type="url" pattern="https://.+" maxlength="2048"></label>
+            <div class="photo-picker">
+            <span>Foto del prodotto</span>
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Foto del prodotto">Sfoglia</button>
+            <span data-photo-filename aria-live="polite"></span>
+          </div>
+            <img id="product-photo-preview" class="product-photo-preview" alt="Anteprima foto prodotto" hidden>
             <label><input name="published" type="checkbox"> Visibile nel catalogo</label>
             <div class="actions"><button id="product-submit">Aggiungi prodotto</button><button type="button" class="secondary" id="product-cancel" hidden>Annulla</button></div>
           </form>

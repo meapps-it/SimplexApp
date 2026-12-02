@@ -33,3 +33,9 @@ article img { width: 100%; height: 190px; object-fit: contain; background: #f6f8
 #public-shop { border-top: 5px solid var(--accent) }
 details > summary { cursor: pointer; font-weight: 650 }
 ul, ol { padding-left: 22px }
+
+.cover-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; margin-bottom: 12px }
+.product-photo-preview { width: min(100%, 220px); max-height: 180px; object-fit: contain; border-radius: 8px }
+.photo-picker > span:first-child { display: block; margin-bottom: 4px }
+.photo-picker button { margin-right: 6px }
+.photo-picker span { overflow-wrap: anywhere }
