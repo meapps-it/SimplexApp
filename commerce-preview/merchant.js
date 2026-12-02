@@ -191,6 +191,26 @@ async function selectStore(id) {
 async function loadStores(id) {
   stores = await result(db.from('stores').select().order('name'))
   options($('shops'), stores, row => row.name, 'Nuovo negozio')
+  $('account-empty').hidden = stores.length > 0
+  $('account-stores').replaceChildren(...stores.map(shop => {
+    const card = node('article')
+    const status = shop.suspended ? 'Vetrina sospesa' : shop.published ? 'Vetrina pubblicata' : 'Vetrina in bozza'
+    const open = button('Gestisci negozio', null)
+    open.onclick = action(open, async () => {
+      await selectStore(shop.id)
+      location.hash = 'store-settings'
+    })
+    card.append(node('h4', shop.name), node('p', status), open)
+    if (shop.published && !shop.suspended) {
+      const link = node('a', 'Apri catalogo')
+      link.href = catalogLink(shop.slug)
+      const actions = node('div')
+      actions.className = 'actions'
+      actions.append(open, link)
+      card.append(actions)
+    }
+    return card
+  }))
   await selectStore(id ?? stores[0]?.id)
 }
 
@@ -339,6 +359,7 @@ for (const [id, delta] of [['orders-back', -1], ['orders-next', 1]]) {
   })
 }
 $('shops').onchange = action($('shops'), () => selectStore($('shops').value))
+$('account-new-shop').onclick = () => $('new-shop').click()
 $('new-shop').onclick = action($('new-shop'), () => {
   location.hash = 'store-settings'
   return selectStore('')
@@ -377,13 +398,14 @@ async function showSession(session) {
     location.replace('./super-admin.html')
     return
   }
+  $('account-email').textContent = session?.user?.email || ''
   if (session && !recovery) await loadStores()
   else if (!session) {
     stores = []
     store = null
     pendingOrder = null
     $('management').hidden = true
-    for (const id of ['products', 'variants', 'customers', 'orders', 'order-lines', 'shops']) $(id).replaceChildren()
+    for (const id of ['products', 'variants', 'customers', 'orders', 'order-lines', 'shops', 'account-stores']) $(id).replaceChildren()
   }
 }
 

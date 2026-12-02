@@ -49,6 +49,7 @@
     <div id="dashboard" class="control-panel" hidden>
       <nav class="panel-nav" aria-label="Pannello di controllo">
         <strong>Pannello di controllo</strong>
+        <a href="#my-account">Panoramica</a>
         <a href="#store-settings">Negozio</a>
         <a href="#shop-products" data-management-link hidden>Prodotti</a>
         <a href="#shop-variants" data-management-link hidden>Varianti</a>
@@ -62,6 +63,19 @@
         <button id="new-shop" class="secondary">Nuovo negozio</button>
         <button id="logout" class="secondary">Esci</button>
       </div>
+      <section id="my-account" hidden>
+        <h2>Il mio pannello</h2>
+        <p>Accesso effettuato come <strong id="account-email"></strong></p>
+        <h3>I miei negozi</h3>
+        <p id="account-empty" hidden>Non hai ancora un negozio. Creane uno per preparare il tuo catalogo.</p>
+        <div id="account-stores" class="grid"></div>
+        <div class="actions">
+          <button type="button" class="secondary" id="account-new-shop">Crea un negozio</button>
+          <a data-management-link hidden href="#shop-products">Prodotti</a>
+          <a data-management-link hidden href="#shop-orders">Ordini</a>
+          <a data-management-link hidden href="#shop-billing">Abbonamento</a>
+        </div>
+      </section>
       <section id="store-settings">
         <h2 id="store-settings-title">Crea il tuo negozio</h2>
         <div class="store-setup">
