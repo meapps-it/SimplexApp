@@ -1,25 +1,56 @@
-.demo-storefront { background: #f7f8fb }
-.demo-storefront .site-header { background: #fff }
-.demo-storefront main { min-height: 65vh; margin-block: 36px 64px }
-.catalog-header { display: flex; justify-content: space-between; gap: 16px; align-items: end }
-.catalog-header p { color: var(--muted) }
-.catalog-header h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.066em; line-height: 1; margin-block: 5px 10px }
-.demo-switch { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px }
-.demo-switch a { padding: 6px 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; text-decoration: none }
-.demo-switch [aria-current] { color: var(--blue); background: white; border-color: var(--blue) }
-.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px }
-.product-card { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--ink); text-align: left }
-.product-card:hover { border-color: var(--blue) }
+.demo-storefront { --shop: #ae2259; --surface: #fffefa; --line: #ded8ce; --tone: #f0dfc8; background: #f8f6f1; color: #2b211e }
+.demo-storefront[data-shop="passo"] { --shop: #345746; --tone: #dae2d7 }
+.demo-storefront .site-header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 3px solid var(--shop) }
+.demo-storefront .header-inner { min-height: 65px; padding-block: 9px; gap: 8px; flex-wrap: nowrap }
+.shop-logo { display: inline-flex; align-items: center; gap: 7px; color: var(--shop); font: 800 clamp(1.05rem, 3.8vw, 1.65rem)/1 Georgia, serif; text-decoration: none }
+.shop-mark { display: grid; place-items: center; width: 31px; height: 31px; border: 2px solid currentColor; border-radius: 50%; flex: 0 0 31px }
+.shop-mark::after { content: ''; width: 13px; height: 11px; border: 2px solid currentColor; border-top: 0; border-radius: 1px 1px 6px 6px }
+[data-shop="passo"] .shop-logo { font-family: system-ui, sans-serif; text-transform: uppercase; letter-spacing: -.05em }
+[data-shop="passo"] .shop-mark { border: 0; border-radius: 7px; background: var(--shop); color: white }
+[data-shop="passo"] .shop-mark::after { border: 0; width: 20px; height: 14px; background: currentColor; clip-path: polygon(0 100%, 37% 15%, 58% 64%, 75% 34%, 100% 100%, 72% 100%, 61% 78%, 49% 100%, 28% 100%, 37% 65%, 17% 100%) }
+.catalog-tools { display: flex; gap: 5px }
+.demo-storefront .outline { border-color: var(--line); background: var(--surface); color: inherit; gap: 6px }
+.catalog-tools button { min-height: 38px; padding: 5px 8px; font-size: .79rem }
+.demo-storefront main { min-height: 65vh; margin-block: 12px 54px }
+.demo-switch { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px }
+.demo-switch a { padding: 3px 8px; font-size: .78rem; border-radius: 6px; text-decoration: none }
+.demo-switch [aria-current] { color: var(--shop); background: var(--surface); box-shadow: inset 0 0 0 1px currentColor }
+.catalog-header { padding: clamp(18px, 4vw, 40px); border-radius: 16px; background: linear-gradient(90deg, var(--tone) 53%, transparent 85%), url('./demo-products.webp') center 14% / cover; min-height: 152px; display: flex; align-items: center }
+[data-shop="passo"] .catalog-header { background-position: center 86% }
+.catalog-header p { color: #443b34; font-size: .85rem; max-width: 24ch }
+.catalog-header h1 { font-family: Georgia, serif; font-size: clamp(1.95rem, 7vw, 4rem); line-height: 1; margin-block: 3px 4px }
+[data-shop="passo"] .catalog-header h1 { font-family: system-ui, sans-serif; letter-spacing: -.05em }
+.catalog-header a { display: inline-block; margin-top: 7px; color: var(--shop); font-weight: 750; font-size: .82rem }
+.catalog-filters { scroll-margin-top: 80px; margin-block: 13px 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 11px }
+.catalog-filters input { width: 100%; background: #f8f6f1; border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; color: inherit }
+.categories, .catalog-summary { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.categories { margin-block: 9px }
+.categories button { border: 1px solid var(--line); border-radius: 30px; background: var(--surface); color: inherit; font: 700 .77rem/1.3 system-ui; padding: 7px 10px }
+.categories button[aria-pressed="true"], #favorites[aria-pressed="true"] { background: var(--shop); border-color: var(--shop); color: #fff }
+.catalog-summary { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 7px; font-size: .78rem }
+.sort-label { display: flex; align-items: center; gap: 5px }
+.sort-label select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px }
+.products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.product-card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: flex; flex-direction: column }
 .product-photo { display: block; width: 100%; aspect-ratio: 1; background: #dad7cc url('./demo-products.webp') no-repeat; background-size: 300% 200% }
-.product-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px }
-dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 18px; border: 1px solid var(--border); border-radius: 14px; color: var(--ink) }
+.product-caption { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 5px; padding: 10px; flex: 1 }
+.product-category { grid-column: 1/-1; text-transform: uppercase; letter-spacing: .07em; font-weight: 750; color: #6b5344; font-size: .68rem }
+.product-caption h2 { font-size: clamp(.88rem, 3.6vw, 1.3rem); line-height: 1.18; letter-spacing: -.025em; overflow-wrap: anywhere }
+.favorite { border: 1px solid var(--line); border-radius: 50%; width: 30px; height: 30px; background: var(--surface); color: var(--shop); font-size: 19px; line-height: 1; padding: 0 }
+.product-value, .discover { grid-column: 1/-1 }
+.product-value { font-size: clamp(.95rem, 4vw, 1.3rem); margin-block: 4px }
+.discover { width: 100%; min-height: 34px; padding: 4px 7px; justify-content: space-between; align-self: end; font-size: .8rem }
+dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 18px; border: 1px solid var(--line); border-radius: 14px; color: inherit; background: var(--surface) }
 dialog::backdrop { background: #101726aa }
 dialog h2 { font-size: 2rem; margin-block: 14px 6px }
 dialog .actions { justify-content: space-between; margin-top: 15px }
 .dialog-close { display: flex; justify-content: flex-end; margin-bottom: 12px }
-dialog .product-photo { max-height: 38vh; margin-inline: auto; width: auto; border-radius: 8px }
+dialog .product-photo { width: min(100%, 38vh); margin-inline: auto; border-radius: 8px }
 #cart-items { list-style: none; padding: 0 }
 #cart-items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px }
 #cart-total { font-weight: 750; margin-bottom: 8px }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-@media (max-width: 500px) { .catalog-header { align-items: start; flex-direction: column } }
+@media (max-width: 650px) {
+  .demo-storefront .frame { width: calc(100% - 20px) }
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px }
+}

@@ -10,21 +10,32 @@
 </head>
 <body class="demo-storefront">
   <header class="site-header"><div class="frame header-inner">
-    <a class="brand" href="./index.html#esempi" aria-label="SimplexApp, torna agli esempi"><span class="brand-mark" aria-hidden="true">S</span><strong>Simplex<span>App</span></strong></a>
-    <a class="access" href="./index.html#esempi">Torna alle demo</a>
+    <a class="shop-logo" id="shop-logo" href="#catalogo"><span class="shop-mark" aria-hidden="true"></span><span id="logo-name"></span></a>
+    <div class="catalog-tools">
+      <button class="outline" type="button" id="favorites" aria-pressed="false" aria-label="Mostra solo i preferiti">♡ <span id="favorite-count">0</span></button>
+      <button class="outline" type="button" id="open-cart">Carrello <span id="cart-count">0</span></button>
+    </div>
   </div></header>
   <main class="frame">
-    <div class="catalog-header">
+    <nav class="demo-switch" aria-label="Scegli una vetrina demo">
+      <a href="./index.html#esempi">← Tutte le demo</a><a href="?negozio=casa">Cassabottega</a><a href="?negozio=passo">Passo Nord</a>
+    </nav>
+    <section class="catalog-header">
       <div>
         <p>Catalogo dimostrativo</p>
         <h1 id="store-title"></h1>
         <p id="store-description"></p>
+        <a href="#catalogo">Sfoglia il catalogo ↓</a>
       </div>
-      <button class="outline" type="button" id="open-cart">Carrello <span id="cart-count">0</span></button>
-    </div>
-    <nav class="demo-switch" aria-label="Scegli una vetrina demo">
-      <a href="?negozio=casa">Casa Bottega</a><a href="?negozio=passo">Passo Nord</a>
-    </nav>
+    </section>
+    <section class="catalog-filters" id="catalogo" aria-label="Filtri catalogo">
+      <input id="product-search" type="search" aria-label="Cerca nel catalogo" placeholder="Cerca nome o categoria">
+      <div id="categories" class="categories" role="group" aria-label="Categorie"></div>
+      <div class="catalog-summary">
+        <p id="results-count" role="status"></p>
+        <label class="sort-label">Ordina <select id="sort"><option value="default">Consigliati</option><option value="low">Prezzo crescente</option><option value="high">Prezzo decrescente</option></select></label>
+      </div>
+    </section>
     <div id="product-list" class="products"></div>
     <noscript><p>Attiva JavaScript per sfogliare i prodotti e provare il carrello.</p></noscript>
   </main>
