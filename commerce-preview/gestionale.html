@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Gestionale negozi · SimplexApp</title>
+  <link rel="stylesheet" href="./commerce.css">
+  <link rel="stylesheet" href="./control-panel.css">
+  <script type="module" src="./panel-navigation.js"></script>
+  <script type="module" src="./merchant.js"></script>
+</head>
+<body class="panel-page">
+  <header><a href="./index.html"><img src="../assets/simplexapp-header-horizontal.webp" alt="SimplexApp"></a></header>
+  <main>
+    <h1>Gestionale negozi</h1>
+    <output id="notice" role="status" aria-live="polite"></output>
+    <section id="unconfigured" hidden>
+      <h2>Sto preparando l’ambiente di prova</h2>
+      <p>Registrazione e gestionale saranno disponibili quando sarà collegato il database dedicato.</p>
+      <a href="./demo.html">Apri la demo locale del catalogo</a>
+    </section>
+    <section id="auth" hidden>
+      <h2>Accedi al gestionale</h2>
+      <form id="login">
+        <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <div class="actions">
+          <button>Accedi</button>
+          <button type="button" class="secondary" id="recover">Recupera password</button>
+        </div>
+      </form>
+      <details id="registration">
+        <summary>Crea un account</summary>
+        <form id="register">
+          <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+          <label>Password (almeno 12 caratteri) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+          <button>Registrati</button>
+        </form>
+      </details>
+    </section>
+    <section id="reset" hidden>
+      <h2>Imposta una nuova password</h2>
+      <form id="reset-form">
+        <label>Password (almeno 12 caratteri) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+        <button>Salva password</button>
+      </form>
+    </section>
+    <div id="dashboard" class="control-panel" hidden>
+      <nav class="panel-nav" aria-label="Pannello di controllo">
+        <strong>Pannello di controllo</strong>
+        <a href="#store-settings">Negozio</a>
+        <a href="#shop-products" data-management-link hidden>Prodotti</a>
+        <a href="#shop-variants" data-management-link hidden>Varianti</a>
+        <a href="#shop-customers" data-management-link hidden>Clienti</a>
+        <a href="#shop-orders" data-management-link hidden>Ordini</a>
+        <a href="#shop-billing" data-management-link hidden>Abbonamento</a>
+      </nav>
+      <div class="panel-content">
+      <div class="actions panel-toolbar">
+        <label>Negozio <select id="shops"></select></label>
+        <button id="new-shop" class="secondary">Nuovo negozio</button>
+        <button id="logout" class="secondary">Esci</button>
+      </div>
+      <section id="store-settings">
+        <h2 id="store-settings-title">Crea il tuo negozio</h2>
+        <div class="store-setup">
+        <form id="shop-form">
+          <div class="fields">
+            <label>Nome <input name="name" required maxlength="80"></label>
+            <label>Indirizzo catalogo <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,49}" placeholder="il-mio-negozio"></label>
+            <label>Colore <input name="accent" type="color" value="#176be5"></label>
+          </div>
+          <label>Descrizione <textarea name="description" maxlength="500"></textarea></label>
+          <div class="photo-picker">
+            <span>Copertina del negozio</span>
+            <input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Copertina del negozio">Sfoglia</button>
+            <span data-photo-filename aria-live="polite"></span>
+          </div>
+          <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
+          <p id="store-suspended" hidden>Vetrina sospesa da SimplexApp. Puoi continuare a gestire prodotti e ordini.</p>
+          <button>Salva negozio</button>
+        </form>
+        <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
+          <img id="cover-preview" class="cover-photo" alt="" hidden>
+          <small>Anteprima vetrina</small>
+          <h3 id="preview-name">Il mio negozio</h3>
+          <p id="preview-description"></p>
+          <small id="preview-address"></small>
+        </aside>
+        </div>
+        <a id="catalog-link" hidden>Apri catalogo pubblico</a>
+      </section>
+      <div id="management" hidden>
+        <section id="shop-products">
+          <h2>Prodotti</h2>
+          <form id="product-form">
+            <div class="fields">
+              <label>Nome <input name="name" required maxlength="120"></label>
+              <label>Prezzo (€) <input name="price" type="number" step="0.01" min="0" max="999999.99" required></label>
+              <label>Categoria <input name="category" maxlength="80"></label>
+            </div>
+            <label>Descrizione <textarea name="description" maxlength="1000"></textarea></label>
+            <div class="photo-picker">
+            <span>Foto del prodotto</span>
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Foto del prodotto">Sfoglia</button>
+            <span data-photo-filename aria-live="polite"></span>
+          </div>
+            <img id="product-photo-preview" class="product-photo-preview" alt="Anteprima foto prodotto" hidden>
+            <label><input name="published" type="checkbox"> Visibile nel catalogo</label>
+            <div class="actions"><button id="product-submit">Aggiungi prodotto</button><button type="button" class="secondary" id="product-cancel" hidden>Annulla</button></div>
+          </form>
+          <div id="products" class="grid"></div>
+        </section>
+        <section id="shop-variants">
+          <h2>Varianti</h2>
+          <form id="variant-form">
+            <div class="fields">
+              <label>Prodotto <select name="product_id" required></select></label>
+              <label>Nome <input name="name" placeholder="Blu / M" required maxlength="100"></label>
+              <label>SKU <input name="sku" maxlength="80"></label>
+              <label>Prezzo (€), facoltativo <input name="price" type="number" step="0.01" min="0" max="999999.99"></label>
+              <label>Scorte <input name="stock" type="number" min="0" max="1000000" step="1" value="0" required></label>
+            </div>
+            <div class="actions"><button id="variant-submit">Aggiungi variante</button><button type="button" class="secondary" id="variant-cancel" hidden>Annulla</button></div>
+          </form>
+          <ul id="variants"></ul>
+        </section>
+        <section id="shop-customers">
+          <h2>Clienti</h2>
+          <form id="customer-form">
+            <div class="fields">
+              <label>Nome <input name="name" maxlength="120" required></label>
+              <label>Email <input name="email" type="email" maxlength="254" required></label>
+            </div>
+            <div class="actions"><button id="customer-submit">Aggiungi cliente</button><button type="button" class="secondary" id="customer-cancel" hidden>Annulla</button></div>
+          </form>
+          <ul id="customers"></ul>
+        </section>
+        <section id="shop-orders">
+          <h2>Ordini</h2>
+          <form id="order-form">
+            <label>Cliente <select name="customer" required></select></label>
+            <div id="order-lines"></div>
+            <div class="actions"><button type="button" class="secondary" id="add-line">Aggiungi riga</button><button>Registra ordine</button></div>
+          </form>
+          <div id="orders"></div>
+          <div class="actions">
+            <button type="button" class="secondary" id="orders-back" hidden>Ordini più recenti</button>
+            <button type="button" class="secondary" id="orders-next" hidden>Ordini precedenti</button>
+          </div>
+        </section>
+        <section id="shop-billing">
+          <h2>Abbonamento SimplexApp</h2>
+          <p id="billing"></p>
+        </section>
+      </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

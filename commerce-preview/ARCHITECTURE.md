@@ -1,0 +1,30 @@
+# SimplexApp Commerce
+
+L’applicazione separata in questa cartella si compila con `npm ci && npm run build`. Vite scrive in `dist/`. Il sito attuale e il catalogo Vanity & Glamour hanno percorsi e backend indipendenti.
+
+## Ambiente di prova
+
+1. Crea un progetto Supabase dedicato in UE e applica la migrazione in `supabase/migrations/`.
+2. In Auth abilita email e conferma email. Imposta almeno 12 caratteri per le password, un SMTP di prova e gli URL di reindirizzamento del gestionale e della vetrina. Per vetrine con indirizzo dinamico usa un pattern di redirect limitato all’host di staging e verifica che preservi `?negozio=...`.
+3. Imposta `VITE_COMMERCE_URL` e `VITE_COMMERCE_PUBLISHABLE_KEY` prima della build oppure sostituisci `dist/commerce-config.json` nel deploy con `{"url":"https://PROJECT.supabase.co","publishableKey":"..."}`. Il JSON è pubblico e accetta solo la chiave pubblicabile. I link email con PKCE si aprono nello stesso browser da cui sono stati richiesti.
+4. Verifica registrazione, conferma, recupero, vetrina, ordine cliente e aggiornamento dal gestionale su due account distinti. Usa dati fittizi fino al collaudo.
+
+## Dati e ordini
+
+Il proprietario autenticato gestisce solo i propri negozi. Le chiavi esterne composte impediscono riferimenti tra negozi e le policy RLS limitano le letture e le scritture private. Il catalogo pubblico usa una funzione con campi espliciti e mostra soltanto prodotti pubblicati. Copertine e foto dei prodotti vengono caricate nel bucket privato `commerce-images`. La vetrina richiede URL firmati soltanto per immagini di contenuti pubblicati. I prodotti esistenti possono ancora mostrare il loro URL HTTPS.
+
+Il cliente accede con un link email prima di inviare l’ordine. Il database ricava l’email da Auth, usa prezzi e disponibilità del server e registra ordine, righe e scorte in una transazione. La quantità disponibile viene decrementata per le varianti e ripristinata all’annullamento. I prodotti senza varianti non hanno scorte gestite. Il pagamento e la consegna si concordano con il commerciante. Il limite base è cinque ordini per cliente e negozio ogni 24 ore. Verifica limiti Auth, protezione antiabuso, backup e ripristino prima di usare dati reali.
+
+## Abbonamenti Stripe
+
+La tabella `subscriptions` riserva gli identificativi Stripe e lo stato per ciascun negozio. Il gestionale può leggere lo stato. L’attivazione richiede la scelta del prezzo, Checkout in modalità abbonamento, Customer Portal e un webhook server che verifichi la firma, elabori gli eventi una volta sola e sincronizzi il record con Stripe. Segreti Stripe e credenziali Supabase privilegiate devono risiedere solo nel backend. Le sottoscrizioni della piattaforma e i pagamenti degli ordini dei singoli negozi sono flussi separati.
+
+## Test
+
+`npm test` nella cartella commerce esegue la migrazione su PostgreSQL locale tramite PGlite e verifica l’isolamento tra commercianti, le letture pubbliche, il checkout, l’integrità dei prezzi e il ripristino delle scorte. Il test locale simula i claim Auth, quindi consegna email e login effettivo richiedono il progetto di prova.
+
+## Super Admin e pubblicazione
+
+La homepage pubblica rimanda al Super Admin Commerce e all’amministrazione delle app. Il Super Admin usa l’account del gestionale e controlla la lista privata `commerce_private.super_admins` a ogni richiesta. Per abilitare un amministratore, inserire dal database il suo ID Auth verificato. Il pannello cerca i negozi, mostra lo stato della vetrina e dell’abbonamento e può sospendere o riabilitare una vetrina. Una vetrina riabilitata resta in bozza finché il titolare la ripubblica. Prodotti, clienti e ordini rimangono nel gestionale del titolare.
+
+Da questa directory, eseguire `npm test && npm run build && node build-home-release.mjs ..`. La configurazione pubblica del database in `commerce/commerce-config.json` rimane quella del checkout di destinazione. Applicare prima le migrazioni Commerce mancanti al progetto dedicato e verificare accesso, catalogo e gestionale prima di aggiornare `main`.

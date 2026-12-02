@@ -1,0 +1,124 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { PGlite } from '@electric-sql/pglite'
+
+const migration = await readFile(new URL('../supabase/migrations/20261201190000_commerce.sql', import.meta.url), 'utf8')
+const first = '00000000-0000-4000-8000-000000000001'
+const second = '00000000-0000-4000-8000-000000000002'
+const request = '00000000-0000-4000-8000-000000000003'
+
+test('merchant isolation, public catalog, atomic orders, idempotency and stock restoration', async () => {
+  const db = new PGlite()
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create schema auth;
+      create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+      $$;
+      grant usage on schema auth to anon, authenticated;
+      insert into auth.users values ('${first}', 'owner@example.org', now()), ('${second}', 'buyer@example.org', now());
+    `)
+    await db.exec(migration)
+    await db.exec(await readFile(new URL('../supabase/migrations/20261202150000_commerce_super_admin.sql', import.meta.url), 'utf8'))
+    await db.query('insert into commerce_private.super_admins values ($1)', [second])
+    const as = async user => {
+      await db.exec('reset role')
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [user || ''])
+      await db.exec(user ? 'set role authenticated' : 'set role anon')
+    }
+    const row = async (sql, params) => (await db.query(sql, params)).rows[0]
+    await as(first)
+    const { id: shop } = await row("insert into stores(slug,name,published) values('primo','Primo',true) returning id")
+    const { id: hiddenShop } = await row("insert into stores(slug,name) values('privato','Privato') returning id")
+    const { id: product } = await row("insert into products(store_id,name,price_minor,published) values($1,'Scarpa',1900,true) returning id", [shop])
+    await row("insert into products(store_id,name,price_minor) values($1,'Bozza',300)", [shop])
+    const { id: variant } = await row("insert into variants(store_id,product_id,name,stock,price_minor,sku) values($1,$2,'Blu',6,2500,'PRIVATE') returning id", [shop,product])
+    const { id: buyer } = await row("insert into customers(store_id,name,email) values($1,'Cliente','test@example.org') returning id", [shop])
+    assert.equal((await row('select count(*)::int as n from stores')).n, 2)
+    assert.ok(hiddenShop)
+    await assert.rejects(db.query("insert into subscriptions(store_id,status) values($1,'active')", [shop]), { code: '42501' })
+
+    await as(second)
+    const { id: other } = await row("insert into stores(slug,name) values('secondo','Secondo') returning id")
+    assert.equal((await row('select count(*)::int as n from stores')).n, 1)
+    assert.deepEqual((await db.query('select * from customers where store_id = $1', [shop])).rows, [])
+    assert.deepEqual((await db.query("update products set name = 'Diverso' where id = $1 returning id", [product])).rows, [])
+    await assert.rejects(db.query("insert into products(store_id,name,price_minor) values($1,'Altrui',300)", [shop]), { code: '42501' })
+    await assert.rejects(db.query("insert into variants(store_id,product_id,name) values($1,$2,'Altrui')", [other,product]), { code: '23503' })
+    const createOrder = (lines, id = request) => row('select commerce_create_order($1,$2,$3::jsonb,$4) as id', [shop,buyer,JSON.stringify(lines),id])
+    const line = { product_id: product, variant_id: variant, quantity: 2, price_minor: 1 }
+    await assert.rejects(createOrder([line]), { code: '42501' })
+
+    await as(null)
+    await assert.rejects(db.query('select * from products'), { code: '42501' })
+    await assert.rejects(db.query('select * from orders'), { code: '42501' })
+    await assert.rejects(createOrder([line]), { code: '42501' })
+    await assert.rejects(db.query("select commerce_catalog_order('primo','Compratore',$1::jsonb,$2)", [JSON.stringify([line]),request]), { code: '42501' })
+    assert.equal((await row("select commerce_catalog('privato') as catalog")).catalog, null)
+    await assert.rejects(db.query("select commerce_admin_stores('', 0)"), { code: '42501' })
+    await as(first)
+    await assert.rejects(db.query("select commerce_admin_stores('', 0)"), { code: '42501' })
+    await assert.rejects(db.query('select commerce_admin_suspend($1,true)', [shop]), { code: '42501' })
+    await assert.rejects(db.query('update stores set suspended = true where id = $1', [shop]), { code: '42501' })
+    await as(second)
+    assert.equal((await row("select count(*)::int as n from commerce_admin_stores('', 0)")).n, 3)
+    assert.equal((await row("select name from commerce_admin_stores('PRIM', 0)")).name, 'Primo')
+    assert.equal((await row('select count(*)::int as n from stores')).n, 1)
+    await db.query('select commerce_admin_suspend($1,true)', [shop])
+    assert.equal((await row("select commerce_catalog('primo') as catalog")).catalog, null)
+    await as(first)
+    await assert.rejects(db.query('update stores set published = true where id = $1', [shop]), { code: '23514' })
+    await as(second)
+    await db.query('select commerce_admin_suspend($1,false)', [shop])
+    assert.equal((await row("select published from commerce_admin_stores('primo', 0)")).published, false)
+    await as(first)
+    await db.query('update stores set published = true where id = $1', [shop])
+    await as(null)
+    const { catalog } = await row("select commerce_catalog('primo') as catalog")
+    assert.equal(catalog.products.length, 1)
+    assert.equal(catalog.products[0].name, 'Scarpa')
+    assert.deepEqual(catalog.products[0].variants[0], { id: variant, name: 'Blu', price_minor: 2500, available: true })
+
+    await as(first)
+    await assert.rejects(createOrder([line, { ...line, quantity: 9 }]), /scorte insufficienti/)
+    assert.equal((await row('select stock from variants')).stock, 6)
+    assert.equal((await row('select count(*)::int as n from orders')).n, 0)
+    assert.equal((await createOrder([line])).id, request)
+    assert.equal((await createOrder([line])).id, request)
+    assert.equal((await row('select total_minor from orders')).total_minor, 5000)
+    assert.equal((await row('select stock from variants')).stock, 4)
+    await db.query("update products set name = 'Nuovo nome' where id = $1", [product])
+    assert.equal((await row('select title from order_items')).title, 'Scarpa')
+    await assert.rejects(db.query("update orders set status = 'completed'"), { code: '42501' })
+    await assert.rejects(db.query("select commerce_order_status($1,$2,'new','completed')", [shop, request]), /Stato ordine/)
+    for (let retry = 0; retry < 2; retry++) {
+      await db.query("select commerce_order_status($1,$2,'new','cancelled')", [shop, request])
+    }
+    assert.equal((await row('select stock from variants')).stock, 6)
+    assert.equal((await row('select status from orders')).status, 'cancelled')
+    await as(second)
+    await assert.rejects(db.query("select commerce_order_status($1,$2,'cancelled','confirmed')", [shop, request]), { code: '42501' })
+    assert.deepEqual((await db.query('select * from order_items')).rows, [])
+    const publicId = '00000000-0000-4000-8000-000000000004'
+    const publicOrder = (lines, id = publicId) => row("select commerce_catalog_order('primo','Compratore',$1::jsonb,$2) as id", [JSON.stringify(lines),id])
+    assert.equal((await publicOrder([line])).id, publicId)
+    assert.equal((await publicOrder([line])).id, publicId)
+    await assert.rejects(publicOrder([{ ...line, quantity: 1 }]), /già utilizzato/)
+    assert.deepEqual((await db.query('select * from orders')).rows, [])
+    await as(first)
+    assert.equal((await row("select total_minor from orders where source = 'catalog'")).total_minor, 5000)
+    assert.equal((await row("select email from customers where name = 'Compratore'")).email, 'buyer@example.org')
+    assert.equal((await row('select stock from variants')).stock, 4)
+    const draft = await row("select id from products where name = 'Bozza'")
+    await as(second)
+    await assert.rejects(publicOrder([{ product_id: draft.id, quantity: 1 }], first), /Prodotto non disponibile/)
+    await as(first)
+    assert.equal((await row('select count(*)::int as n from orders')).n, 2)
+  } finally {
+    await db.close()
+  }
+})
