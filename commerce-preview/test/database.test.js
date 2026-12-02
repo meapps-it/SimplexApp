@@ -14,6 +14,7 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     await db.exec(`
       create role anon;
       create role authenticated;
+      create role service_role bypassrls;
       create schema auth;
       create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
       create function auth.uid() returns uuid language sql stable as $$
@@ -24,6 +25,8 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     `)
     await db.exec(migration)
     await db.exec(await readFile(new URL('../supabase/migrations/20261202150000_commerce_super_admin.sql', import.meta.url), 'utf8'))
+    await db.exec(await readFile(new URL('../supabase/migrations/20261202160000_commerce_test_subscriptions.sql', import.meta.url), 'utf8'))
+    await db.exec('grant select on public.stores to service_role')
     await db.query('insert into commerce_private.super_admins values ($1)', [second])
     const as = async user => {
       await db.exec('reset role')
@@ -42,7 +45,20 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     assert.ok(hiddenShop)
     await assert.rejects(db.query("insert into subscriptions(store_id,status) values($1,'active')", [shop]), { code: '42501' })
 
+    const sync = (status, time) => db.query("select commerce_test_subscription_sync('sub_sandbox',$1,$2,$3)", [shop, status, time])
+    await assert.rejects(sync('active', 20), { code: '42501' })
+    await db.exec('reset role; set role service_role')
+    await sync('active', 20)
+    await sync('past_due', 10)
+    await as(first)
+    assert.equal((await row('select status from commerce_test_subscriptions')).status, 'active')
+    await db.exec('reset role; set role service_role')
+    await sync('canceled', 25)
+    await sync('active', 24)
+    await as(first)
+    assert.equal((await row('select status from commerce_test_subscriptions')).status, 'canceled')
     await as(second)
+    assert.deepEqual((await db.query('select status from commerce_test_subscriptions')).rows, [])
     const { id: other } = await row("insert into stores(slug,name) values('secondo','Secondo') returning id")
     assert.equal((await row('select count(*)::int as n from stores')).n, 1)
     assert.deepEqual((await db.query('select * from customers where store_id = $1', [shop])).rows, [])

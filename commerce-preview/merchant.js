@@ -207,19 +207,20 @@ async function refresh() {
     }
   }
   const offset = orderPage * orderPageSize
-  const [products, variants, customers, orders, subscription] = await Promise.all([
+  const [products, variants, customers, orders, subscription, testSubscriptions] = await Promise.all([
     all('products'),
     all('variants'),
     all('customers'),
     result(scope('orders', '*,order_items(*)').order('created_at', { ascending: false }).order('id').range(offset, offset + orderPageSize)),
-    result(scope('subscriptions', 'status').maybeSingle())
+    result(scope('subscriptions', 'status').maybeSingle()),
+    result(scope('commerce_test_subscriptions', 'status').order('event_created', { ascending: false }).limit(1))
   ])
   if (id !== store?.id) return
   const photos = await photoUrls([store.cover_path, ...products.map(product => product.image_path)])
   if (id !== store?.id) return
   displayedPhotos = photos
   if (!field(shopForm, 'cover').files.length) showCover(photos.get(store.cover_path))
-  model = { products, variants, customers, orders, subscription }
+  model = { products, variants, customers, orders, subscription, testStatus: testSubscriptions[0]?.status }
   render()
 }
 
@@ -258,6 +259,10 @@ function render() {
   $('orders-back').hidden = orderPage === 0
   $('orders-next').hidden = model.orders.length <= orderPageSize
   const billingStatuses = { trialing: 'In prova', active: 'Attivo', past_due: 'Pagamento scaduto', canceled: 'Annullato' }
+  $('test-billing').hidden = !model.testStatus
+  $('test-billing').textContent = model.testStatus
+    ? 'Pro in sandbox · ' + (billingStatuses[model.testStatus] || 'In attesa o inattivo')
+    : ''
   $('billing').textContent = billingStatuses[model.subscription?.status] || 'Abbonamenti Stripe da configurare.'
 }
 

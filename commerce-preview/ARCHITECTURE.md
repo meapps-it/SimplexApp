@@ -32,3 +32,5 @@ Da questa directory, eseguire `npm test && npm run build && node build-home-rele
 ## Checkout Pro in sandbox
 
 `supabase/functions/commerce-test-checkout/index.ts` usa il secret `STRIPE_TEST_SECRET_KEY` del progetto Commerce e il prezzo di test da 19 euro al mese. La funzione controlla la sessione Supabase, il ruolo Super Admin e la proprietà del negozio, poi crea una sessione Stripe di prova senza calcolo automatico dell’IVA. Il pulsante è disponibile nel Super Admin per i negozi attivi di proprietà dell’amministratore. Questo flusso serve a collaudare il checkout. L’attivazione del piano e l’aggiornamento dell’abbonamento richiedono ancora un webhook Stripe.
+
+Il webhook `commerce-test-stripe-webhook` richiede il secret `STRIPE_TEST_WEBHOOK_SECRET` nel progetto Commerce. Configurare una destinazione Stripe in sandbox per gli eventi `customer.subscription.created`, `updated`, `deleted`, `paused` e `resumed`. La funzione verifica la firma e rilegge l’abbonamento da Stripe prima di aggiornare `commerce_test_subscriptions`. Il gestionale mostra lo stato di prova nella sezione Abbonamento.
