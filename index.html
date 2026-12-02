@@ -6,7 +6,7 @@
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111827">
   <meta name="commerce-config" content="./commerce/commerce-config.json">
-  <meta name="description" content="Crea il tuo negozio online e gestisci vetrina, prodotti, clienti e ordini con SimplexApp.">
+  <meta name="description" content="Crea il tuo negozio online e gestisci catalogo, prodotti, clienti e ordini con SimplexApp. In sviluppo: un assistente AI per gestire il negozio anche con la voce.">
   <link rel="canonical" href="https://simplexapp.it/">
   <title>SimplexApp | Cataloghi e negozi online</title>
   <script type="module" crossorigin src="./commerce/assets/index-CDVjL2kH.js"></script>
@@ -14,13 +14,34 @@
   <link rel="modulepreload" crossorigin href="./commerce/assets/commerce-Cz0WQUxq.js">
   <link rel="stylesheet" crossorigin href="./commerce/assets/landing-D005ulbd.css">
   <script defer src="./commerce-legacy-links.js"></script>
+  <style>
+    .simplex-wordmark{display:block;width:clamp(120px,18vw,190px);height:auto;border-radius:8px;flex-shrink:0}
+    .ai-section{background:#101d31;color:#f8fafc;padding:clamp(38px,6vw,80px) 0}
+    .ai-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:clamp(24px,5vw,64px);align-items:center}
+    .ai-section h2{color:#fff;margin:14px 0;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12}
+    .ai-section p{color:#cbd5e1;line-height:1.65}
+    .ai-status{display:inline-block;font-size:.78rem;letter-spacing:.025em;font-weight:700;color:#dbeafe;border:1px solid #536985;border-radius:20px;padding:5px 11px}
+    .ai-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+    .ai-features article{border-top:1px solid #46566b;padding-top:12px}
+    .ai-features h3{margin:0 0 5px;color:#fff;font-size:1.04rem}
+    .ai-features p{margin:0;font-size:.91rem}
+    .ai-preview{background:#fff;border-radius:18px;padding:22px;color:#17243a;box-shadow:0 12px 30px #0003}
+    .ai-preview-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;align-items:center;margin-bottom:18px;color:#195fc9}
+    .ai-preview-head small{color:#60718a;font-size:.75rem}
+    .ai-preview .ai-message{background:#e8f0fc;color:#182b49;border-radius:14px;padding:14px;margin:0 0 14px}
+    .ai-preview .ai-answer{color:#253950;font-size:.94rem;margin-bottom:16px}
+    .ai-preview-action{border:1px solid #b9c9dd;border-radius:9px;padding:10px;text-align:center;color:#32527c;font-weight:650;font-size:.87rem}
+    .ai-preview .ai-preview-note{color:#60718a;font-size:.76rem;margin:14px 0 0}
+    @media(max-width:760px){.ai-layout{grid-template-columns:1fr}}
+    @media(max-width:420px){.ai-features{grid-template-columns:1fr}}
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="frame header-inner">
-      <a class="brand" href="./" aria-label="SimplexApp, homepage"><span class="brand-mark" aria-hidden="true">S</span><strong>Simplex<span>App</span></strong></a>
+      <a class="brand" href="./" aria-label="SimplexApp, homepage"><img class="simplex-wordmark" src="./commerce/assets/simplexapp-logo-2026.svg" alt="SimplexApp" width="360" height="136"></a>
       <nav class="site-nav" aria-label="Navigazione principale">
-        <a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#piani">Piani</a>
+        <a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#simplex-ai">Simplex AI</a><a href="#piani">Piani</a>
       </nav>
       <a class="access" href="#accesso">Accedi <span aria-hidden="true">↗</span></a>
     </div>
@@ -28,8 +49,8 @@
   <main>
     <section class="frame hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Il tuo negozio.<br><em>Online, a modo tuo.</em></h1>
-        <p>Crea e condividi il tuo catalogo, aggiorna prodotti e disponibilità e segui gli ordini da un unico pannello. Accedi dal browser su smartphone, tablet o computer. Per smartphone e tablet Android è prevista anche un’app dedicata, installabile tramite APK.</p>
+        <h1 id="hero-title">Il tuo negozio.<br><em>Più semplice, più intelligente.</em></h1>
+        <p>Crea il tuo negozio online e gestisci catalogo, prodotti, prezzi, clienti e ordini da un unico pannello, senza competenze informatiche. Lavora da smartphone, tablet o computer. È prevista anche un’app Android dedicata. Con Simplex AI, in sviluppo, l’obiettivo è gestire il negozio anche con semplici richieste scritte o vocali.</p>
         <div class="actions">
           <a class="primary" href="./commerce/gestionale.html#register">Crea il tuo negozio <span aria-hidden="true">↗</span></a>
           <a class="outline" href="#esempi">Esplora le demo</a>
@@ -65,6 +86,29 @@
         <article><span aria-hidden="true">02</span><h3>Organizza il catalogo</h3><p>Aggiungi descrizioni, categorie e prezzi. Se un prodotto ha più versioni, gestisci varianti, codici e disponibilità. Puoi tenere un articolo in bozza fino a quando è pronto.</p></article>
         <article><span aria-hidden="true">03</span><h3>Condividi e ricevi ordini</h3><p>Invia il link ai clienti o pubblicalo sui social. I clienti sfogliano la vetrina e, dopo la verifica email, possono inviare un ordine.</p></article>
         <article><span aria-hidden="true">04</span><h3>Segui il lavoro dal pannello</h3><p>Consulta clienti e ordini, conferma gli acquisti e aggiorna le scorte delle varianti. Per ora il pagamento si concorda con il commerciante.</p></article>
+      </div>
+    </section>
+
+    <section class="ai-section" id="simplex-ai" aria-labelledby="ai-title">
+      <div class="frame ai-layout">
+        <div>
+          <span class="ai-status">In sviluppo · Funzionalità previste</span>
+          <h2 id="ai-title">Il tuo negozio. Basta parlare.</h2>
+          <p>Simplex AI sarà un assistente operativo integrato nel gestionale, pensato per aiutare il commerciante a risparmiare tempo. Non soltanto risposte e suggerimenti: l’obiettivo è poter preparare ed eseguire operazioni concrete sul proprio negozio, tramite testo o voce.</p>
+          <div class="ai-features">
+            <article><h3>Prodotti e fotografie</h3><p>Prepara nuove schede a partire da immagini, genera descrizioni, organizza categorie e aggiorna prezzi e disponibilità.</p></article>
+            <article><h3>Promozioni e comunicazione</h3><p>Prepara sconti a tempo, testi per i social e contenuti per il tuo catalogo.</p></article>
+            <article><h3>Ordini e statistiche</h3><p>Consulta vendite, ordini e scorte, individua gli articoli meno venduti e ricevi suggerimenti per migliorare il negozio.</p></article>
+            <article><h3>Il controllo resta a te</h3><p>Accesso limitato al tuo negozio, conferme per le modifiche importanti e tracciabilità delle operazioni: sono i principi previsti per l’assistente.</p></article>
+          </div>
+        </div>
+        <aside class="ai-preview" aria-label="Esempio illustrativo del futuro assistente">
+          <div class="ai-preview-head"><strong>✦ Simplex AI</strong><small>Anteprima illustrativa</small></div>
+          <p class="ai-message">Prepara una promozione del 15% sugli articoli estivi e scrivi un post per Facebook.</p>
+          <p class="ai-answer">Ecco un esempio di risposta: promozione predisposta, testo pubblicitario pronto. Prima di applicare le modifiche, scegli la scadenza e conferma.</p>
+          <div class="ai-preview-action">Conferma prima di pubblicare</div>
+          <p class="ai-preview-note">Esempio non interattivo. L’assistente AI non è ancora disponibile. L’obiettivo è integrarlo nel servizio senza richiedere un abbonamento ChatGPT al commerciante.</p>
+        </aside>
       </div>
     </section>
 
