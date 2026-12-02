@@ -28,9 +28,9 @@ await cp(build, commerce, {
   recursive: true,
   filter: path => !path.endsWith('/commerce-config.json')
 })
-for (const page of ['gestionale.html', 'catalogo.html', 'demo.html', 'super-admin.html']) {
+for (const page of ['gestionale.html', 'catalogo.html', 'demo.html', 'vetrine-demo.html', 'super-admin.html']) {
   const path = join(commerce, page)
   const html = await readFile(path, 'utf8')
-  await writeFile(path, html.replaceAll('href="./index.html"', 'href="../"'))
+  await writeFile(path, html.replaceAll('href="./index.html#', 'href="../#').replaceAll('href="./index.html"', 'href="../"'))
 }
 await writeFile(join(root, 'index.html'), home)

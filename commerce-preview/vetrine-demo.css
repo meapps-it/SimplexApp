@@ -1,0 +1,25 @@
+.demo-storefront { background: #f7f8fb }
+.demo-storefront .site-header { background: #fff }
+.demo-storefront main { min-height: 65vh; margin-block: 36px 64px }
+.catalog-header { display: flex; justify-content: space-between; gap: 16px; align-items: end }
+.catalog-header p { color: var(--muted) }
+.catalog-header h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.066em; line-height: 1; margin-block: 5px 10px }
+.demo-switch { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px }
+.demo-switch a { padding: 6px 12px; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; text-decoration: none }
+.demo-switch [aria-current] { color: var(--blue); background: white; border-color: var(--blue) }
+.products { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px }
+.product-card { display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: white; color: var(--ink); text-align: left }
+.product-card:hover { border-color: var(--blue) }
+.product-photo { display: block; width: 100%; aspect-ratio: 1; background: #dad7cc url('./demo-products.webp') no-repeat; background-size: 300% 200% }
+.product-caption { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px }
+dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 18px; border: 1px solid var(--border); border-radius: 14px; color: var(--ink) }
+dialog::backdrop { background: #101726aa }
+dialog h2 { font-size: 2rem; margin-block: 14px 6px }
+dialog .actions { justify-content: space-between; margin-top: 15px }
+.dialog-close { display: flex; justify-content: flex-end; margin-bottom: 12px }
+dialog .product-photo { max-height: 38vh; margin-inline: auto; width: auto; border-radius: 8px }
+#cart-items { list-style: none; padding: 0 }
+#cart-items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px }
+#cart-total { font-weight: 750; margin-bottom: 8px }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+@media (max-width: 500px) { .catalog-header { align-items: start; flex-direction: column } }

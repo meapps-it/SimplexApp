@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cataloghi demo | SimplexApp</title>
+  <link rel="stylesheet" href="./landing.css">
+  <link rel="stylesheet" href="./vetrine-demo.css">
+  <script type="module" src="./vetrine-demo.js"></script>
+</head>
+<body class="demo-storefront">
+  <header class="site-header"><div class="frame header-inner">
+    <a class="brand" href="./index.html#esempi" aria-label="SimplexApp, torna agli esempi"><span class="brand-mark" aria-hidden="true">S</span><strong>Simplex<span>App</span></strong></a>
+    <a class="access" href="./index.html#esempi">Torna alle demo</a>
+  </div></header>
+  <main class="frame">
+    <div class="catalog-header">
+      <div>
+        <p>Catalogo dimostrativo</p>
+        <h1 id="store-title"></h1>
+        <p id="store-description"></p>
+      </div>
+      <button class="outline" type="button" id="open-cart">Carrello <span id="cart-count">0</span></button>
+    </div>
+    <nav class="demo-switch" aria-label="Scegli una vetrina demo">
+      <a href="?negozio=casa">Casa Bottega</a><a href="?negozio=passo">Passo Nord</a>
+    </nav>
+    <div id="product-list" class="products"></div>
+    <noscript><p>Attiva JavaScript per sfogliare i prodotti e provare il carrello.</p></noscript>
+  </main>
+
+  <dialog id="product-dialog" aria-labelledby="product-name">
+    <form method="dialog" class="dialog-close"><button type="submit" class="outline">Chiudi</button></form>
+    <div class="product-photo" id="product-photo"></div>
+    <h2 id="product-name"></h2>
+    <p id="product-description"></p>
+    <form method="dialog" id="product-actions" class="actions">
+      <strong id="product-price"></strong>
+      <button type="submit" class="primary">Aggiungi al carrello</button>
+    </form>
+  </dialog>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <form method="dialog" class="dialog-close"><button type="submit" class="outline">Chiudi</button></form>
+    <h2 id="cart-title">Carrello demo</h2>
+    <ul id="cart-items"></ul>
+    <p id="cart-total"></p>
+    <p>Puoi aggiungere e rimuovere articoli. La demo si ferma al carrello.</p>
+  </dialog>
+  <p id="cart-notice" class="visually-hidden" role="status"></p>
+  <footer class="frame site-footer"><strong>SimplexApp</strong><a class="access" href="./demo.html#demo-products">Prova il pannello commerciante ↗</a></footer>
+</body>
+</html>
