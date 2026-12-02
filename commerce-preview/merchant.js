@@ -1,4 +1,4 @@
-import { $, button, catalogLink, cents, db, field, formatPrice, image, money, node, notice, result, values } from './commerce.js'
+import { $, authCallback, button, catalogLink, cents, db, field, formatPrice, image, money, node, notice, result, values } from './commerce.js'
 
 const shopForm = $('shop-form')
 const orderForm = $('order-form')
@@ -34,7 +34,7 @@ function action(control, work, success = '') {
         '42501': 'Operazione non autorizzata.',
         invalid_credentials: 'Email o password errata.',
         email_not_confirmed: 'Conferma l’indirizzo email prima di accedere.',
-        over_email_send_rate_limit: 'Troppe richieste. Riprova tra poco.'
+        over_email_send_rate_limit: 'Hai raggiunto il limite di invio delle email. Attendi prima di chiedere un nuovo link.'
       }
       notice(messages[error.code] || (error.code === 'P0001' ? error.message : 'Operazione non riuscita. Riprova tra poco.'), true)
     } finally {
@@ -376,7 +376,7 @@ if (!db) {
     const email = field($('login'), 'email')
     if (!email.reportValidity()) return
     await result(db.auth.resetPasswordForEmail(email.value, { redirectTo: redirect }))
-    notice('Se l’account esiste, riceverai un link per cambiare password.')
+    notice('Se l’account esiste, riceverai un link per cambiare password. Apri l’email più recente nello stesso browser.')
   })
   submit($('reset-form'), async data => {
     const redirectSession = await result(db.auth.updateUser(data))
@@ -394,7 +394,21 @@ if (!db) {
   db.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') recovery = true
     if (['INITIAL_SESSION', 'PASSWORD_RECOVERY', 'SIGNED_OUT'].includes(event)) {
-      setTimeout(() => showSession(session).catch(() => notice('Impossibile caricare il gestionale.', true)), 0)
+      setTimeout(async () => {
+        try {
+          await showSession(session)
+          if (event !== 'INITIAL_SESSION' || recovery) return
+          if (authCallback.error === 'otp_expired') {
+            notice('Questo link è scaduto o è già stato usato. Inserisci l’email e scegli “Recupera password” per riceverne uno nuovo.', true)
+          } else if (authCallback.error || authCallback.failed) {
+            notice('Il link non è valido. Richiedine uno nuovo dalla schermata di accesso.', true)
+          } else if (authCallback.hasCode && new URL(location.href).searchParams.has('code')) {
+            notice('Impossibile completare l’accesso dal link. Richiedine uno nuovo e aprilo nello stesso browser in cui l’hai richiesto.', true)
+          }
+        } catch {
+          notice('Impossibile caricare il gestionale.', true)
+        }
+      }, 0)
     }
   })
 }

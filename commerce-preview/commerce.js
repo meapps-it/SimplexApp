@@ -5,6 +5,13 @@ const config = await fetch(configUrl).then(response => response.ok ? response.js
 const storefront = document.body.classList.contains('storefront')
 const storageKey = storefront ? 'simplexapp-commerce-buyer-auth' : 'simplexapp-commerce-auth'
 const options = { auth: { storageKey, flowType: 'pkce' } }
+const callback = new URL(location.href)
+const callbackHash = new URLSearchParams(callback.hash.slice(1))
+export const authCallback = {
+  error: callback.searchParams.get('error_code') || callbackHash.get('error_code'),
+  failed: callback.searchParams.has('error') || callbackHash.has('error'),
+  hasCode: callback.searchParams.has('code')
+}
 
 const url = import.meta.env.VITE_COMMERCE_URL || config?.url
 const publishableKey = import.meta.env.VITE_COMMERCE_PUBLISHABLE_KEY || config?.publishableKey
