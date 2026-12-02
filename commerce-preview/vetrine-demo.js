@@ -35,9 +35,9 @@ try {
 const favorites = new Set(saved)
 let category = ''
 let favoritesOnly = false
-const productDialog = get('product-dialog')
 const cartDialog = get('cart')
-let current = 0
+let current = null
+let photoView = 0
 
 function element(tag, text = '') {
   return Object.assign(document.createElement(tag), { textContent: text })
@@ -48,14 +48,73 @@ function productPhoto(node, index) {
   node.setAttribute('aria-hidden', 'true')
 }
 
-function showProduct(index) {
+function code(index) {
+  return (selected === 'passo' ? 'PN' : 'CB') + '-00' + (index + 1)
+}
+
+function toggleFavorite(index) {
+  if (favorites.has(index)) favorites.delete(index)
+  else favorites.add(index)
+  try { localStorage.setItem(favoriteKey, JSON.stringify([...favorites])) } catch {}
+  get('favorite-count').textContent = favorites.size
+}
+
+function showPhoto(view) {
+  photoView = view
+  const photo = get('product-photo')
+  photo.classList.toggle('zoomed', view === 1)
+  get('photo-status').textContent = view === 1 ? '2 / 2 · Ingrandimento' : '1 / 2'
+  for (const thumb of document.querySelectorAll('.thumbnails button')) {
+    thumb.setAttribute('aria-pressed', Number(thumb.dataset.view) === view)
+  }
+}
+
+function updateSave() {
+  const saved = favorites.has(current)
+  get('detail-save').setAttribute('aria-pressed', saved)
+  get('detail-save').textContent = saved ? '♥ Salvato' : '♡ Salva'
+}
+
+function showView() {
+  const match = /^#articolo-([1-3])$/.exec(location.hash)
+  const index = match ? Number(match[1]) - 1 : null
+  const detail = index !== null
+  const previous = current
   current = index
-  const [title, price, details] = products[index]
+  get('catalog-view').hidden = detail
+  get('product-view').hidden = !detail
+  get('product-back').hidden = !detail
+  document.body.classList.toggle('detail-open', detail)
+  if (!detail) {
+    document.title = name + ' · Demo SimplexApp'
+    if (previous !== null) {
+      renderProducts()
+      const trigger = get('product-list').querySelector('[href="#articolo-' + (previous + 1) + '"]')
+      const nextFocus = trigger || get('product-search')
+      nextFocus.focus()
+    }
+    return
+  }
+
+  const [title, price, details, group] = products[index]
+  document.title = title + ' · ' + name
   get('product-name').textContent = title
   get('product-price').textContent = money.format(price / 100)
   get('product-description').textContent = details
+  get('detail-category').textContent = group
+  get('detail-group').textContent = group
+  get('detail-shop').textContent = name
+  get('product-code').textContent = 'Codice: ' + code(index)
+  get('detail-code').textContent = code(index)
+  get('order-quantity').value = '1'
   productPhoto(get('product-photo'), index)
-  productDialog.showModal()
+  for (const thumb of document.querySelectorAll('.thumbnails .product-photo')) productPhoto(thumb, index)
+  showPhoto(0)
+  updateSave()
+  const related = get('related-products')
+  related.replaceChildren(...products.map((product, i) => i === index ? null : productCard(i)).filter(Boolean))
+  window.scrollTo(0, 0)
+  get('product-name').focus({ preventScroll: true })
 }
 
 function updateCart() {
@@ -108,46 +167,46 @@ function renderProducts() {
   get('results-count').textContent = indices.length === 1 ? '1 articolo' : indices.length + ' articoli'
   if (!indices.length) list.append(element('p', favoritesOnly ? 'Nessun preferito corrispondente.' : 'Nessun articolo corrispondente.'))
 
-  for (const index of indices) {
-    const [title, price, , group] = products[index]
-    const card = element('article')
-    card.className = 'product-card'
-    const photo = element('div')
-    photo.className = 'product-photo'
-    productPhoto(photo, index)
-    const details = element('div')
-    details.className = 'product-caption'
-    const label = element('p', group)
-    label.className = 'product-category'
-    const favorite = element('button', favorites.has(index) ? '♥' : '♡')
-    favorite.type = 'button'
-    favorite.className = 'favorite'
-    favorite.setAttribute('aria-label', 'Preferito: ' + title)
-    favorite.setAttribute('aria-pressed', favorites.has(index))
-    favorite.addEventListener('click', () => {
-      if (favorites.has(index)) favorites.delete(index)
-      else favorites.add(index)
-      try { localStorage.setItem(favoriteKey, JSON.stringify([...favorites])) } catch {}
-      if (favoritesOnly) {
-        renderProducts()
-        get('favorites').focus()
-      } else {
-        favorite.textContent = favorites.has(index) ? '♥' : '♡'
-        favorite.setAttribute('aria-pressed', favorites.has(index))
-        get('favorite-count').textContent = favorites.size
-      }
-    })
-    const discover = element('button', 'Scopri →')
-    discover.type = 'button'
-    discover.className = 'outline discover'
-    discover.setAttribute('aria-label', 'Scopri ' + title)
-    discover.addEventListener('click', () => showProduct(index))
-    const priceTag = element('strong', money.format(price / 100))
-    priceTag.className = 'product-value'
-    details.append(label, element('h2', title), favorite, priceTag, discover)
-    card.append(photo, details)
-    list.append(card)
-  }
+  for (const index of indices) list.append(productCard(index))
+}
+
+function productCard(index) {
+  const [title, price, , group] = products[index]
+  const card = element('article')
+  card.className = 'product-card'
+  const photo = element('div')
+  photo.className = 'product-photo'
+  productPhoto(photo, index)
+  const details = element('div')
+  details.className = 'product-caption'
+  const label = element('p', group)
+  label.className = 'product-category'
+  const favorite = element('button', favorites.has(index) ? '♥' : '♡')
+  favorite.type = 'button'
+  favorite.className = 'favorite'
+  favorite.setAttribute('aria-label', 'Preferito: ' + title)
+  favorite.setAttribute('aria-pressed', favorites.has(index))
+  favorite.addEventListener('click', () => {
+    toggleFavorite(index)
+    if (current !== null) updateSave()
+    if (favoritesOnly && current === null) {
+      renderProducts()
+      get('favorites').focus()
+    } else {
+      favorite.textContent = favorites.has(index) ? '♥' : '♡'
+      favorite.setAttribute('aria-pressed', favorites.has(index))
+      get('favorite-count').textContent = favorites.size
+    }
+  })
+  const discover = element('a', 'Scopri →')
+  discover.href = '#articolo-' + (index + 1)
+  discover.className = 'outline discover'
+  discover.setAttribute('aria-label', 'Scopri ' + title)
+  const priceTag = element('strong', money.format(price / 100))
+  priceTag.className = 'product-value'
+  details.append(label, element('h2', title), favorite, priceTag, discover)
+  card.append(photo, details)
+  return card
 }
 
 for (const group of ['', ...new Set(products.map(product => product[3]))]) {
@@ -170,10 +229,25 @@ get('favorites').addEventListener('click', () => {
   renderProducts()
 })
 renderProducts()
-get('product-actions').addEventListener('submit', () => {
-  cart.set(current, (cart.get(current) || 0) + 1)
+get('product-actions').addEventListener('submit', event => {
+  event.preventDefault()
+  const quantity = get('order-quantity').valueAsNumber
+  if (current === null || !Number.isInteger(quantity) || quantity < 1 || quantity > 99) return
+  cart.set(current, (cart.get(current) || 0) + quantity)
   updateCart()
   get('cart-notice').textContent = products[current][0] + ' aggiunto al carrello. Articoli: ' + get('cart-count').textContent
+  cartDialog.showModal()
 })
+get('detail-save').addEventListener('click', () => {
+  if (current === null) return
+  toggleFavorite(current)
+  updateSave()
+})
+for (const thumb of document.querySelectorAll('.thumbnails button')) {
+  thumb.addEventListener('click', () => showPhoto(Number(thumb.dataset.view)))
+}
+for (const id of ['photo-prev', 'photo-next']) get(id).addEventListener('click', () => showPhoto(1 - photoView))
+window.addEventListener('hashchange', showView)
+showView()
 get('open-cart').addEventListener('click', () => cartDialog.showModal())
 updateCart()

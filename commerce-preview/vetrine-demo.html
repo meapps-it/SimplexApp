@@ -10,13 +10,14 @@
 </head>
 <body class="demo-storefront">
   <header class="site-header"><div class="frame header-inner">
+    <a id="product-back" class="outline" href="#catalogo" hidden>← Indietro</a>
     <a class="shop-logo" id="shop-logo" href="#catalogo"><span class="shop-mark" aria-hidden="true"></span><span id="logo-name"></span></a>
     <div class="catalog-tools">
       <button class="outline" type="button" id="favorites" aria-pressed="false" aria-label="Mostra solo i preferiti">♡ <span id="favorite-count">0</span></button>
       <button class="outline" type="button" id="open-cart">Carrello <span id="cart-count">0</span></button>
     </div>
   </div></header>
-  <main class="frame">
+  <main class="frame" id="catalog-view">
     <nav class="demo-switch" aria-label="Scegli una vetrina demo">
       <a href="./index.html#esempi">← Tutte le demo</a><a href="?negozio=casa">Cassabottega</a><a href="?negozio=passo">Passo Nord</a>
     </nav>
@@ -40,16 +41,48 @@
     <noscript><p>Attiva JavaScript per sfogliare i prodotti e provare il carrello.</p></noscript>
   </main>
 
-  <dialog id="product-dialog" aria-labelledby="product-name">
-    <form method="dialog" class="dialog-close"><button type="submit" class="outline">Chiudi</button></form>
-    <div class="product-photo" id="product-photo"></div>
-    <h2 id="product-name"></h2>
-    <p id="product-description"></p>
-    <form method="dialog" id="product-actions" class="actions">
-      <strong id="product-price"></strong>
-      <button type="submit" class="primary">Aggiungi al carrello</button>
-    </form>
-  </dialog>
+  <main id="product-view" class="frame" hidden>
+    <div class="detail-heading">
+      <div>
+        <p id="detail-category"></p>
+        <h1 id="product-name" tabindex="-1"></h1>
+        <p id="product-code"></p>
+        <strong id="product-price"></strong>
+      </div>
+      <button id="detail-save" class="primary" type="button" aria-pressed="false">♡ Salva</button>
+    </div>
+    <div class="detail-layout">
+      <section aria-label="Foto articolo">
+        <div class="detail-gallery">
+          <div class="product-photo" id="product-photo"></div>
+          <span id="photo-status" role="status">1 / 2</span>
+          <button type="button" class="outline photo-prev" id="photo-prev" aria-label="Vista precedente">‹</button>
+          <button type="button" class="outline photo-next" id="photo-next" aria-label="Vista successiva">›</button>
+        </div>
+        <div class="thumbnails" role="group" aria-label="Viste della foto">
+          <button type="button" data-view="0" aria-pressed="true"><span class="product-photo"></span>Foto intera</button>
+          <button type="button" data-view="1" aria-pressed="false"><span class="product-photo zoomed"></span>Ingrandimento</button>
+        </div>
+      </section>
+      <section class="detail-specs" aria-labelledby="specs-title">
+        <h2 id="specs-title">Dettagli dell’articolo</h2>
+        <p id="product-description"></p>
+        <dl><div><dt>Negozio</dt><dd id="detail-shop"></dd></div><div><dt>Categoria</dt><dd id="detail-group"></dd></div><div><dt>Codice articolo</dt><dd id="detail-code"></dd></div></dl>
+      </section>
+    </div>
+    <section class="detail-related" aria-labelledby="related-title">
+      <h2 id="related-title">Potrebbero piacerti anche</h2>
+      <div class="products" id="related-products"></div>
+    </section>
+    <div class="order-bar">
+      <form class="frame" id="product-actions">
+        <label for="order-quantity">Quantità</label>
+        <input id="order-quantity" type="number" inputmode="numeric" min="1" max="99" required value="1">
+        <button type="submit" class="primary">Aggiungi al carrello</button>
+      </form>
+    </div>
+  </main>
+
   <dialog id="cart" aria-labelledby="cart-title">
     <form method="dialog" class="dialog-close"><button type="submit" class="outline">Chiudi</button></form>
     <h2 id="cart-title">Carrello demo</h2>
