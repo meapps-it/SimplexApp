@@ -26,9 +26,14 @@ async function run(work) {
 
 async function load(searchTerm = term, start = offset) {
   const stores = await result(db.rpc('commerce_admin_stores', { search_term: searchTerm, page_start: start }))
+  const visibleStores = stores.slice(0, pageSize)
+  const owned = visibleStores.length
+    ? await result(db.from('stores').select('id').in('id', visibleStores.map(store => store.id)))
+    : []
+  const ownedIds = new Set(owned.map(store => store.id))
   term = searchTerm
   offset = start
-  $('stores').replaceChildren(...stores.slice(0, pageSize).map(store => {
+  $('stores').replaceChildren(...visibleStores.map(store => {
     const card = node('article')
     card.className = 'card'
     const status = store.suspended ? 'Sospeso' : store.published ? 'Pubblicato' : 'Bozza'
@@ -45,6 +50,14 @@ async function load(searchTerm = term, start = offset) {
     })
     card.append(node('h3', store.name), node('p', store.slug),
       node('p', status), node('p', 'Abbonamento · ' + (billing[store.billing_status] || 'Da configurare')), control)
+    if (!store.suspended && ownedIds.has(store.id)) {
+      card.append(button('Prova checkout Pro · 19 €/mese', () => run(async () => {
+        const session = await result(db.functions.invoke('commerce-test-checkout', {
+          body: { storeId: store.id }
+        }))
+        location.assign(session.url)
+      })))
+    }
     return card
   }))
   if (!stores.length) $('stores').append(node('p', 'Nessun negozio trovato.'))

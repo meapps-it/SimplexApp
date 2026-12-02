@@ -28,3 +28,7 @@ La tabella `subscriptions` riserva gli identificativi Stripe e lo stato per cias
 La homepage pubblica rimanda al Super Admin Commerce e all’amministrazione delle app. Il Super Admin usa l’account del gestionale e controlla la lista privata `commerce_private.super_admins` a ogni richiesta. Per abilitare un amministratore, inserire dal database il suo ID Auth verificato. Il pannello cerca i negozi, mostra lo stato della vetrina e dell’abbonamento e può sospendere o riabilitare una vetrina. Una vetrina riabilitata resta in bozza finché il titolare la ripubblica. Prodotti, clienti e ordini rimangono nel gestionale del titolare.
 
 Da questa directory, eseguire `npm test && npm run build && node build-home-release.mjs ..`. La configurazione pubblica del database in `commerce/commerce-config.json` rimane quella del checkout di destinazione. Applicare prima le migrazioni Commerce mancanti al progetto dedicato e verificare accesso, catalogo e gestionale prima di aggiornare `main`.
+
+## Checkout Pro in sandbox
+
+`supabase/functions/commerce-test-checkout/index.ts` usa il secret `STRIPE_TEST_SECRET_KEY` del progetto Commerce e il prezzo di test da 19 euro al mese. La funzione controlla la sessione Supabase, il ruolo Super Admin e la proprietà del negozio, poi crea una sessione Stripe di prova senza calcolo automatico dell’IVA. Il pulsante è disponibile nel Super Admin per i negozi attivi di proprietà dell’amministratore. Questo flusso serve a collaudare il checkout. L’attivazione del piano e l’aggiornamento dell’abbonamento richiedono ancora un webhook Stripe.
