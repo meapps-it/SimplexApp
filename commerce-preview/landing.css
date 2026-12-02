@@ -35,3 +35,42 @@ a:focus-visible { outline: 3px solid #87a7fe; outline-offset: 5px }
   .frame { width: calc(100% - 36px) }
   .features-layout { grid-template-columns: minmax(0, 1fr) }
 }
+.site-header nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px 18px }
+.site-header nav a, .login a { color:inherit; font-size:.88rem }
+.hero { grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr); gap:28px 40px; align-items:center; justify-items:stretch; text-align:left }
+.hero h1 { font-size:clamp(2.4rem,5.9vw,5.1rem); line-height:1 }
+.hero .cover { grid-column:1/-1; max-width:none; margin:0 0 42px }
+.login, .plan-grid article { background:#1b2944; border:1px solid #495773; border-radius:14px; padding:clamp(16px,3vw,26px) }
+.login form { display:grid; gap:10px }
+.login label { display:grid; gap:3px; font-size:.9rem }
+.login input { min-width:0; width:100%; padding:10px; border:1px solid #7987a1; border-radius:6px; font:inherit }
+.login button { justify-self:start; border:0; font:inherit; font-weight:700; cursor:pointer }
+.login button:disabled { opacity:.65 }
+.login h2, .plans h2 { margin-top:0 }
+.login #notice { font-size:.88rem; margin:8px 0 }
+.login #notice[data-error] { color:#ffb7bb }
+.login-links { display:flex; gap:10px 24px; flex-wrap:wrap }
+.intro { max-width:76ch }
+.examples, .plan-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+.examples figure { margin:0 }
+.examples figcaption { margin-top:8px; font-weight:680 }
+.example-shop,.example-panel { height:270px; overflow:hidden; background:#fff; border:1px solid #c9d3e6; border-radius:10px; font-size:.85rem }
+.example-shop { padding:12px }
+.example-shop img { width:100%; height:130px; object-fit:cover; border-radius:6px }
+.example-shop strong,.example-shop small,.example-panel strong,.example-panel small { display:block }
+.example-shop div,.example-row { display:flex; justify-content:space-between; gap:6px; padding:7px 0; border-top:1px solid #dde5f1 }
+.example-panel { display:grid; grid-template-columns:minmax(80px,.45fr) minmax(0,1fr) }
+.example-panel > * { padding:12px }
+.example-panel aside { display:grid; align-content:start; gap:7px; color:#f7f9ff; background:#223454 }
+.example-panel small { margin-bottom:16px }
+.example-row b { color:#24513b; font-size:.72rem }
+.plans { padding-block:40px }
+.plan-grid h3 { margin:0 }
+.plan-grid ul { padding:0; list-style:none }
+.plan-grid li { position:relative; padding-left:25px; margin-block:8px }
+.plan-grid li::before { content:'✓'; color:#69df9e; position:absolute; left:0; font-weight:800 }
+.plan-grid small { color:var(--muted) }
+@media (max-width:760px) {
+  .hero,.examples,.plan-grid { grid-template-columns:minmax(0,1fr) }
+  .hero .cover { grid-column:auto }
+}

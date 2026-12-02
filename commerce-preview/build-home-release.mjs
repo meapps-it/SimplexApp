@@ -21,9 +21,9 @@ if (url.protocol !== 'https:' || !config.publishableKey?.startsWith('sb_publisha
 let home = await readFile(new URL('index.html', build), 'utf8')
 home = home.replace('content="noindex,nofollow"', 'content="index,follow"')
   .replace('<title>', '<meta name="description" content="Crea il tuo negozio online e gestisci vetrina, prodotti, clienti e ordini con SimplexApp.">\n  <link rel="canonical" href="https://simplexapp.it/">\n  <title>')
-  .replace(/(href|src)="\.\/([^"]+)"/g, (_match, attribute, path) => `${attribute}="${path === 'index.html' ? './' : './commerce/' + path}"`)
+  .replace(/(href|src|action)="\.\/([^"]+)"/g, (_match, attribute, path) => `${attribute}="${path === 'index.html' ? './' : './commerce/' + path}"`)
   .replace('<span>Ambiente di prova</span>', '<a class="access" href="./applicazioni.html#admin">Amministrazione SimplexApp</a>')
-  .replace('Carica le foto tramite URL', 'Carica le foto dalla galleria')
+  .replace('content="./commerce-config.json"', 'content="./commerce/commerce-config.json"')
   .replace('</head>', '  <script defer src="./commerce-legacy-links.js"></script>\n</head>')
 
 await mkdir(output)
@@ -32,6 +32,11 @@ await cp(source, output, {
   filter: path => !['.git', '.github', 'node_modules', 'preview-dist'].includes(path.slice(source.length + 1).split('/')[0])
 })
 await cp(build, join(output, 'commerce'), { recursive: true })
+for (const page of ['gestionale.html', 'catalogo.html', 'demo.html']) {
+  const path = join(output, 'commerce', page)
+  const html = await readFile(path, 'utf8')
+  await writeFile(path, html.replaceAll('href="./index.html"', 'href="../"'))
+}
 await writeFile(join(output, 'commerce', 'commerce-config.json'), JSON.stringify({
   url: url.origin,
   publishableKey: config.publishableKey
