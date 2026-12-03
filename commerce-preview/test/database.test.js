@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 
-const migration = await readFile(new URL('../supabase/migrations/20261201190000_commerce.sql', import.meta.url), 'utf8')
+const migrations = new URL('../supabase/migrations/', import.meta.url)
 const first = '00000000-0000-4000-8000-000000000001'
 const second = '00000000-0000-4000-8000-000000000002'
 const request = '00000000-0000-4000-8000-000000000003'
@@ -16,16 +16,19 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
       create role authenticated;
       create role service_role bypassrls;
       create schema auth;
-      create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
+      create schema storage;
+      create table storage.objects (bucket_id text, name text);
+      create table storage.buckets (id text, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+      create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb, created_at timestamptz default now(), last_sign_in_at timestamptz);
       create function auth.uid() returns uuid language sql stable as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;
       grant usage on schema auth to anon, authenticated;
       insert into auth.users values ('${first}', 'owner@example.org', now()), ('${second}', 'buyer@example.org', now());
     `)
-    await db.exec(migration)
-    await db.exec(await readFile(new URL('../supabase/migrations/20261202150000_commerce_super_admin.sql', import.meta.url), 'utf8'))
-    await db.exec(await readFile(new URL('../supabase/migrations/20261202160000_commerce_test_subscriptions.sql', import.meta.url), 'utf8'))
+    for (const file of (await readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
+      await db.exec(await readFile(new URL(file, migrations), 'utf8'))
+    }
     await db.exec('grant select on public.stores to service_role')
     await db.query('insert into commerce_private.super_admins values ($1)', [second])
     const as = async user => {
@@ -82,6 +85,9 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     await assert.rejects(db.query('update stores set suspended = true where id = $1', [shop]), { code: '42501' })
     await as(second)
     assert.equal((await row("select count(*)::int as n from commerce_admin_stores('', 0)")).n, 3)
+    const adminCard = await row("select * from commerce_admin_stores('PRIM', 0)")
+    assert.equal(adminCard.published, true)
+    assert.ok(!('merchant_phone' in adminCard))
     assert.equal((await row("select name from commerce_admin_stores('PRIM', 0)")).name, 'Primo')
     assert.equal((await row('select count(*)::int as n from stores')).n, 1)
     await db.query('select commerce_admin_suspend($1,true)', [shop])
@@ -95,6 +101,7 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     await db.query('update stores set published = true where id = $1', [shop])
     await as(null)
     const { catalog } = await row("select commerce_catalog('primo') as catalog")
+    assert.ok(!('merchant_phone' in catalog))
     assert.equal(catalog.products.length, 1)
     assert.equal(catalog.products[0].name, 'Scarpa')
     assert.deepEqual(catalog.products[0].variants[0], { id: variant, name: 'Blu', price_minor: 2500, available: true })
@@ -134,6 +141,15 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     await assert.rejects(publicOrder([{ product_id: draft.id, quantity: 1 }], first), /Prodotto non disponibile/)
     await as(first)
     assert.equal((await row('select count(*)::int as n from orders')).n, 2)
+    const admin = '00000000-0000-4000-8000-000000000099'
+    await db.exec('reset role')
+    await db.query('insert into auth.users(id,email) values($1,$2)', [admin, 'admin@example.invalid'])
+    await db.query('insert into commerce_private.super_admins values ($1)', [admin])
+    await as(admin)
+    assert.equal((await db.query("select * from commerce_admin_stores('',0)")).rows.length, 3)
+    for (const table of ['stores', 'orders', 'order_items', 'customers']) {
+      assert.equal((await db.query('select * from ' + table)).rows.length, 0)
+    }
   } finally {
     await db.close()
   }

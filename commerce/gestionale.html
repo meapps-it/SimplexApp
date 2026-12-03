@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Gestionale · SimplexApp Commerce</title>
-  <script type="module" crossorigin src="./assets/gestionale-BYl46L6G.js"></script>
+  <script type="module" crossorigin src="./assets/gestionale-sqqzBEpT.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/panel-navigation-BT6fhZgX.js">
   <link rel="modulepreload" crossorigin href="./assets/commerce-Cz0WQUxq.js">
@@ -37,6 +37,9 @@
       <details id="registration">
         <summary>Crea un account</summary>
         <form id="register">
+          <label>Nome del negoziante o del negozio <input name="merchant_label" required maxlength="100"></label>
+          <label>Telefono personale <input type="tel" name="merchant_phone" required autocomplete="tel" maxlength="40"></label>
+          <p>Il numero resta nel profilo privato.</p>
           <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label>Password (almeno 12 caratteri) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
           <button>Registrati</button>
@@ -70,6 +73,16 @@
       <section id="my-account" hidden>
         <h2>Il mio pannello</h2>
         <p>Accesso effettuato come <strong id="account-email"></strong></p>
+        <details><summary>Profilo commerciante</summary>
+          <form id="merchant-profile"><label>Nome del negoziante o del negozio <input name="merchant_label" maxlength="100"></label><div class="fields">
+            <label>Nome <input name="first_name" autocomplete="given-name" maxlength="80"></label>
+            <label>Cognome <input name="last_name" autocomplete="family-name" maxlength="80"></label>
+            <label>Telefono personale (facoltativo) <input type="tel" name="merchant_phone" autocomplete="tel" maxlength="40"></label>
+          </div>
+            <p>I recapiti personali sono riservati.</p>
+            <button>Salva profilo</button>
+          </form>
+        </details>
         <h3>I miei negozi</h3>
         <p id="account-empty" hidden>Non hai ancora un negozio. Creane uno per preparare il tuo catalogo.</p>
         <div id="account-stores" class="grid"></div>
@@ -96,7 +109,8 @@
             <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Copertina del negozio">Sfoglia</button>
             <span data-photo-filename aria-live="polite"></span>
           </div>
-          <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
+          <p id="draft-hint">Il nuovo negozio viene salvato in bozza. Potrai pubblicarlo in seguito.</p>
+          <label id="publish-shop" hidden><input name="published" type="checkbox"> Pubblica il catalogo</label>
           <p id="store-suspended" hidden>Vetrina sospesa da SimplexApp. Puoi continuare a gestire prodotti e ordini.</p>
           <button>Salva negozio</button>
         </form>

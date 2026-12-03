@@ -179,7 +179,9 @@ async function selectStore(id) {
   for (const link of document.querySelectorAll('[data-management-link]')) link.hidden = !store
   $('dashboard').dispatchEvent(new Event('panel-availability'))
   if (store) editFields(shopForm, store)
-  field(shopForm, 'published').disabled = !!store?.suspended
+  $('draft-hint').hidden = !!store
+  $('publish-shop').hidden = !store
+  field(shopForm, 'published').disabled = !store || !!store.suspended
   $('store-suspended').hidden = !store?.suspended
   previewStore()
   if (!store) return
@@ -366,11 +368,13 @@ $('new-shop').onclick = action($('new-shop'), () => {
 })
 
 submit(shopForm, async data => {
-  const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, published: data.published === 'on' }
+  const creating = !store
+  const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, published: !creating && data.published === 'on' }
   if (data.cover.size) row.cover_path = await uploadPhoto(data.cover)
   const query = store ? db.from('stores').update(row).eq('id', store.id) : db.from('stores').insert(row)
   const saved = await result(query.select('id').single())
   await loadStores(saved.id)
+  if (creating) location.hash = 'my-account'
 }, 'Negozio salvato.')
 
 submit(orderForm, async data => {
@@ -398,6 +402,7 @@ async function showSession(session) {
     location.replace('./super-admin.html')
     return
   }
+  editFields($('merchant-profile'), session?.user?.user_metadata || {})
   $('account-email').textContent = session?.user?.email || ''
   if (session && !recovery) await loadStores()
   else if (!session) {
@@ -418,8 +423,19 @@ if (!db) {
     $('login').reset()
     await showSession(auth.session)
   })
+  const profileValues = data => ({
+    merchant_label: data.merchant_label.trim(), first_name: data.first_name.trim(), last_name: data.last_name.trim(), merchant_phone: data.merchant_phone.trim()
+  })
+  submit($('merchant-profile'), async data => {
+    await result(db.auth.updateUser({ data: profileValues(data) }))
+  }, 'Profilo salvato.')
   submit($('register'), async data => {
-    const registration = await result(db.auth.signUp({ ...data, options: { emailRedirectTo: redirect } }))
+    const metadata = { merchant_label: data.merchant_label.trim(), merchant_phone: data.merchant_phone.trim() }
+    if (!metadata.merchant_label || !metadata.merchant_phone) {
+      notice('Inserisci il nome del negoziante o del negozio e il telefono.', true)
+      return
+    }
+    const registration = await result(db.auth.signUp({ email: data.email, password: data.password, options: { emailRedirectTo: redirect, data: metadata } }))
     $('register').reset()
     if (registration.session) await showSession(registration.session)
     else notice('Controlla la posta per confermare il tuo indirizzo email.')
