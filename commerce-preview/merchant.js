@@ -115,7 +115,7 @@ function entity(key, table, title, payload) {
         cancel.hidden = false
         field(form, 'name').focus()
       })
-      const remove = button('Elimina', null)
+      const remove = button('Elimina', null, 'danger')
       remove.onclick = action(remove, async () => {
         if (!confirm('Eliminare “' + record.name + '”?')) return
         await result(db.from(table).delete().eq('id', record.id).eq('store_id', store.id).select('id').single())
@@ -335,7 +335,7 @@ function renderOrder(order) {
   }
   card.append(lines)
   for (const status of { new: ['confirmed', 'cancelled'], confirmed: ['completed', 'cancelled'] }[order.status] || []) {
-    const control = button({ confirmed: 'Conferma', completed: 'Completa', cancelled: 'Annulla ordine' }[status], null)
+    const control = button({ confirmed: 'Conferma', completed: 'Completa', cancelled: 'Annulla ordine' }[status], null, status === 'cancelled' ? 'danger' : 'secondary')
     control.onclick = action(control, async () => {
       if (status === 'cancelled' && !confirm('Annullare questo ordine?')) return
       await result(db.rpc('commerce_order_status', { shop: store.id, order_id: order.id, previous: order.status, next_status: status }))
