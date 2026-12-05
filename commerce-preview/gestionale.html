@@ -46,6 +46,13 @@
         <button>Salva password</button>
       </form>
     </section>
+    <div id="super-dashboard" class="control-panel" hidden>
+      <nav class="panel-nav"><strong>Super Admin</strong><a href="#admin-overview">Panoramica</a><a href="#admin-stores">Negozi</a><a href="#admin-billing">Abbonamenti</a></nav>
+      <div class="panel-content"><div class="actions panel-toolbar"><button id="admin-refresh">Aggiorna</button><button id="admin-logout" class="secondary">Esci</button></div>
+      <section id="admin-overview"><h2>Panoramica piattaforma</h2><div id="admin-metrics" class="grid"></div></section>
+      <section id="admin-stores"><h2>Negozi registrati</h2><label>Cerca negozio o email<input id="admin-search" type="search"></label><div id="admin-list"></div></section>
+      <section id="admin-billing"><h2>Stato abbonamenti</h2><div id="admin-subscriptions"></div></section></div>
+    </div>
     <div id="dashboard" class="control-panel" hidden>
       <nav class="panel-nav" aria-label="Pannello di controllo">
         <strong>Pannello di controllo</strong>
@@ -66,12 +73,19 @@
         <h2 id="store-settings-title">Crea il tuo negozio</h2>
         <div class="store-setup">
         <form id="shop-form">
-          <div class="fields">
+          <div id="wizard-progress" hidden></div>
+          <fieldset data-step="1"><legend>Identità del negozio</legend><div class="fields">
             <label>Nome <input name="name" required maxlength="80"></label>
             <label>Indirizzo catalogo <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,49}" placeholder="il-mio-negozio"></label>
-            <label>Colore <input name="accent" type="color" value="#176be5"></label>
+
           </div>
-          <label>Descrizione <textarea name="description" maxlength="500"></textarea></label>
+          <label>Descrizione breve <textarea name="description" maxlength="500"></textarea></label></fieldset>
+          <fieldset data-step="2"><legend>Tipo di negozio</legend><label>Attività<select name="shop_type" required><option>Moda e accessori</option><option>Casa e arredamento</option><option>Alimentari</option><option>Elettronica</option><option>Artigianato</option><option>Servizi</option><option selected>Altro</option></select></label></fieldset>
+          <fieldset data-step="3"><legend>Categorie iniziali</legend><label>Categorie, separate da virgola<input name="categories" maxlength="400" placeholder="Scarpe, Abbigliamento, Accessori"></label><p>Potrai aggiungerne altre dal gestionale.</p></fieldset>
+          <fieldset data-step="4"><legend>Personalizza la vetrina</legend>
+          <label>Colore principale <input name="accent" type="color" value="#176be5"></label><div class="swatches" data-color="accent"></div>
+          <label>Colore secondario <input name="secondary_color" type="color" value="#24344b"></label><div class="swatches" data-color="secondary_color"></div>
+          <div class="photo-picker"><span>Logo del negozio</span><input name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="secondary" data-photo-picker>Sfoglia logo</button><span data-photo-filename></span></div>
           <div class="photo-picker">
             <span>Copertina del negozio</span>
             <input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
@@ -79,11 +93,11 @@
             <span data-photo-filename aria-live="polite"></span>
           </div>
           <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
-          <button>Salva negozio</button>
+          </fieldset><div class="actions"><button type="button" id="wizard-back" class="secondary" hidden>Indietro</button><button type="button" id="wizard-next" hidden>Continua</button><button id="save-shop">Salva negozio</button></div>
         </form>
         <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
           <img id="cover-preview" class="cover-photo" alt="" hidden>
-          <small>Anteprima vetrina</small>
+          <img id="logo-preview" class="logo-preview" alt="Logo negozio" hidden><small>Anteprima vetrina</small>
           <h3 id="preview-name">Il mio negozio</h3>
           <p id="preview-description"></p>
           <small id="preview-address"></small>
@@ -98,7 +112,7 @@
             <div class="fields">
               <label>Nome <input name="name" required maxlength="120"></label>
               <label>Prezzo (€) <input name="price" type="number" step="0.01" min="0" max="999999.99" required></label>
-              <label>Categoria <input name="category" maxlength="80"></label>
+              <label>Categoria <input name="category" maxlength="80" list="shop-categories"><datalist id="shop-categories"></datalist></label>
             </div>
             <label>Descrizione <textarea name="description" maxlength="1000"></textarea></label>
             <div class="photo-picker">
@@ -107,7 +121,7 @@
             <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Foto del prodotto">Sfoglia</button>
             <span data-photo-filename aria-live="polite"></span>
           </div>
-            <img id="product-photo-preview" class="product-photo-preview" alt="Anteprima foto prodotto" hidden>
+            <label>Altre foto della galleria (max 8)<input name="gallery" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><img id="product-photo-preview" class="product-photo-preview" alt="Anteprima foto prodotto" hidden>
             <label><input name="published" type="checkbox"> Visibile nel catalogo</label>
             <div class="actions"><button id="product-submit">Aggiungi prodotto</button><button type="button" class="secondary" id="product-cancel" hidden>Annulla</button></div>
           </form>

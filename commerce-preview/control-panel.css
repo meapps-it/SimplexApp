@@ -27,3 +27,11 @@
   .panel-nav { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px; }
   .panel-nav strong { width: 100%; margin-bottom: 0; }
 }
+fieldset {border:1px solid #d7e0ef;border-radius:12px;padding:16px;margin:0;min-width:0}
+legend {font-weight:700;padding:0 8px}
+.swatches {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
+.swatches button {width:40px;height:40px;border:2px solid #fff;box-shadow:0 0 0 1px #9aa9bc;border-radius:9px}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px #172644}
+#wizard-progress {font-weight:750;color:#175dc1;margin-bottom:10px}
+.logo-preview {width:80px;height:80px;object-fit:contain;display:block}
+#admin-metrics a {display:block;padding:16px;border:1px solid #d7e0ef;border-radius:12px;text-decoration:none}
