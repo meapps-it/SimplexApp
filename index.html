@@ -9,7 +9,7 @@
   <meta name="description" content="Crea il tuo catalogo digitale e gestisci prodotti, clienti e ordini con SimplexApp Commerce. In sviluppo: un assistente AI per gestire la tua attività anche con la voce.">
   <link rel="canonical" href="https://simplexapp.it/">
   <title>SimplexApp Commerce | Cataloghi digitali e gestione delle attività</title>
-  <script type="module" crossorigin src="./commerce/assets/index-CDVjL2kH.js?v=20261203-admin"></script>
+  <script type="module" crossorigin src="./commerce/assets/index-CVkF_uz_.js"></script>
   <link rel="modulepreload" crossorigin href="./commerce/assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./commerce/assets/commerce-Cz0WQUxq.js">
   <link rel="stylesheet" crossorigin href="./commerce/assets/landing-D005ulbd.css">
@@ -52,6 +52,7 @@
     @media(max-width:600px){.hero.hero{gap:20px}.hero-copy h1{font-size:2.2rem}.hero-copy p{font-size:1rem}.sector-grid{gap:10px}.sector-tile div{padding:12px}.sector-tile h3{font-size:1rem}.sector-tile p{font-size:.82rem}}
   </style>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./commerce/assets/simplexapp-favicon-sa.svg">
+<style>#home-login[hidden],#home-session[hidden],.login-links[hidden]{display:none}</style>
 </head>
 <body>
   <header class="site-header">
@@ -60,7 +61,7 @@
       <nav class="site-nav" aria-label="Navigazione principale">
         <a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#simplex-ai">Simplex AI</a><a href="#piani">Piani</a>
       </nav>
-      <a class="access" href="#accesso">Accedi <span aria-hidden="true">↗</span></a>
+      <a class="access" href="#accesso"><span id="access-label">Accedi</span> <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main>
@@ -142,6 +143,10 @@
     <section class="frame access-section" id="accesso" aria-labelledby="access-title">
       <div><h2 id="access-title">Accedi al gestionale.</h2><p>Entra nel pannello per gestire le tue attività.</p></div>
       <div class="login">
+        <div id="home-session" hidden><p>Accesso effettuato come <strong id="session-email"></strong>.</p>
+          <a class="primary" id="session-panel" href="./commerce/gestionale.html">Apri il mio pannello</a>
+          <button type="button" id="home-logout">Esci</button>
+        </div>
         <form id="home-login" method="post" action="./commerce/gestionale.html">
           <label>Email <input name="email" type="email" autocomplete="username" required></label>
           <label>Password <input name="password" type="password" autocomplete="current-password" required></label>

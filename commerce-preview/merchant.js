@@ -395,6 +395,19 @@ submit(orderForm, async data => {
 }, 'Ordine registrato.')
 
 async function showSession(session) {
+  $('platform-admin').hidden = true
+  if (session && !recovery && !adminLogin && location.hash !== '#register') {
+    const { error } = await db.rpc('commerce_admin_overview')
+    if (!error) {
+      if (new URLSearchParams(location.search).get('area') !== 'negozi') {
+        location.replace('./super-admin.html')
+        return
+      }
+      $('platform-admin').hidden = false
+    } else if (error.code !== '42501') {
+      notice('Verifica amministrazione non disponibile. Puoi usare il tuo gestionale.', true)
+    }
+  }
   $('reset').hidden = !recovery
   $('auth').hidden = !!session || recovery
   $('dashboard').hidden = !session || recovery
@@ -481,3 +494,5 @@ if (!db) {
     }
   })
 }
+
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload() })

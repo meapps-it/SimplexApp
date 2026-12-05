@@ -7,10 +7,11 @@
   <meta name="theme-color" content="#111827">
   <meta name="commerce-config" content="./commerce-config.json">
   <title>SimplexApp | Cataloghi e negozi online</title>
-  <script type="module" crossorigin src="./assets/index-CDVjL2kH.js"></script>
+  <script type="module" crossorigin src="./assets/index-CVkF_uz_.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/commerce-Cz0WQUxq.js">
   <link rel="stylesheet" crossorigin href="./assets/landing-D005ulbd.css">
+<style>#home-login[hidden],#home-session[hidden],.login-links[hidden]{display:none}</style>
 </head>
 <body>
   <header class="site-header">
@@ -19,7 +20,7 @@
       <nav class="site-nav" aria-label="Navigazione principale">
         <a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#piani">Piani</a>
       </nav>
-      <a class="access" href="#accesso">Accedi <span aria-hidden="true">↗</span></a>
+      <a class="access" href="#accesso"><span id="access-label">Accedi</span> <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <main>
@@ -78,6 +79,10 @@
     <section class="frame access-section" id="accesso" aria-labelledby="access-title">
       <div><h2 id="access-title">Accedi al gestionale.</h2><p>Entra nel pannello per lavorare sui tuoi negozi.</p></div>
       <div class="login">
+        <div id="home-session" hidden><p>Accesso effettuato come <strong id="session-email"></strong>.</p>
+          <a class="primary" id="session-panel" href="./gestionale.html">Apri il mio pannello</a>
+          <button type="button" id="home-logout">Esci</button>
+        </div>
         <form id="home-login" method="post" action="./gestionale.html">
           <label>Email <input name="email" type="email" autocomplete="username" required></label>
           <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
