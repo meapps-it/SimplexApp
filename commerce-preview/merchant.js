@@ -50,12 +50,27 @@ slugInput.addEventListener('input',()=>{slugInput.value=slugInput.value.toLowerC
 for (const group of shopForm.querySelectorAll('[data-color]')) {
   const input = field(shopForm, group.dataset.color)
   for (const [name,color] of palette) {
-    const swatch = button('', () => { input.value = color; input.dispatchEvent(new Event('input',{bubbles:true})) })
-    swatch.style.background = color
-    swatch.style.color = contrastColor(color)
-    swatch.setAttribute('aria-label', name + ' ' + color)
-    swatch.title = name
+    const swatch = document.createElement('label')
+    swatch.className = 'color-swatch'
+    swatch.style.setProperty('--swatch-color',color)
+    swatch.style.setProperty('--swatch-ink',contrastColor(color))
     swatch.dataset.value = color
+    swatch.title = name
+    const radio = document.createElement('input')
+    radio.type = 'radio'
+    radio.name = 'palette_' + group.dataset.color
+    radio.value = color
+    radio.setAttribute('aria-label',name + ' ' + color)
+    const mark = node('span','✓')
+    mark.setAttribute('aria-hidden','true')
+    const selectColor = () => {
+      if (!radio.checked) return
+      input.value = color
+      previewStore()
+    }
+    radio.addEventListener('input',selectColor)
+    radio.addEventListener('change',selectColor)
+    swatch.append(radio,mark)
     group.append(swatch)
   }
 }
@@ -137,7 +152,7 @@ function options(select, rows, label, placeholder = 'Seleziona') {
 
 function editFields(form, record) {
   for (const input of form.elements) {
-    if (!input.name || input.type === 'file') continue
+    if (!input.name || input.type === 'file' || input.name.startsWith('palette_')) continue
     if (input.type === 'checkbox') input.checked = !!record[input.name]
     else input.value = record[input.name] ?? ''
   }
@@ -240,7 +255,7 @@ function resetForms() {
 }
 
 function previewStore() {
-  const { name, description, slug, accent, secondary_color, categories } = values(shopForm)
+  const { name, description, slug, accent, secondary_color, categories } = Object.fromEntries(['name','description','slug','accent','secondary_color','categories'].map(key=>[key,field(shopForm,key).value]))
   $('preview-name').textContent = name.trim() || 'Il mio negozio'
   $('preview-logo-placeholder').textContent = (name.trim()[0] || 'N').toUpperCase()
   $('preview-description').textContent = description.trim() || 'La descrizione del tuo negozio apparirà qui.'
@@ -257,8 +272,8 @@ function previewStore() {
     $(group.dataset.color+'-value').textContent=palette.find(([,color])=>color===selected)?.[0] || selected.toUpperCase()
     for (const swatch of group.children) {
       const active=swatch.dataset.value===selected
-      swatch.setAttribute('aria-pressed', String(active))
-      swatch.textContent=active?'✓':''
+      swatch.querySelector('input').checked = active
+      swatch.classList.toggle('selected',active)
     }
   }
   $('preview-default-banner').hidden = !$('cover-preview').hidden
