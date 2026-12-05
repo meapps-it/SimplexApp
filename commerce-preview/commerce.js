@@ -45,7 +45,7 @@ export function button(text, handler, type = 'secondary') {
 }
 
 export function image(url, alt) {
-  if (!url.startsWith('https://')) return null
+  if (!url || !url.startsWith('https://')) return null
   return Object.assign(document.createElement('img'), {
     src: url, alt, loading: 'lazy', referrerPolicy: 'no-referrer'
   })

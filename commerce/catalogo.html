@@ -5,22 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Catalogo · SimplexApp</title>
-  <script type="module" crossorigin src="./assets/catalogo-yyoYFDZA.js"></script>
+  <script type="module" crossorigin src="./assets/catalogo-C2hYPOhF.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="./assets/commerce-Cz0WQUxq.js">
-  <link rel="modulepreload" crossorigin href="./assets/photos-CSPUJZw7.js">
+  <link rel="modulepreload" crossorigin href="./assets/commerce-lnRwN4WM.js">
+  <link rel="modulepreload" crossorigin href="./assets/photos-BVSVoGjx.js">
+  <link rel="stylesheet" crossorigin href="./assets/catalogo-DTzV21y9.css">
   <link rel="stylesheet" crossorigin href="./assets/commerce-DIe-y0dg.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./assets/simplexapp-favicon-sa.svg">
 </head>
 <body class="storefront">
-  <header><a href="../"><img src="./assets/simplexapp-header-horizontal-KZFhKgFx.webp" alt="SimplexApp"></a></header>
+  <header class="shop-header"><img id="shop-logo" alt="" hidden><strong id="header-name">Catalogo</strong><button id="basket-link" class="secondary">Carrello (0)</button></header>
   <main>
     <output id="notice" role="status" aria-live="polite">Caricamento catalogo…</output>
     <section id="public-shop" hidden>
       <img id="shop-cover" class="cover-photo" alt="" hidden>
       <h1 id="shop-name"></h1>
       <p id="shop-description"></p>
-      <label>Cerca nel catalogo <input id="query" type="search" maxlength="120"></label>
-      <div id="catalog" class="grid"></div>
+      <div id="browse"><div class="catalog-tools"><label>Ricerca prodotti<input id="query" type="search" placeholder="Cerca nome o categoria" maxlength="120"></label><div id="categories" class="pills" aria-label="Categorie"></div><div class="catalog-summary"><span id="product-count"></span><select id="sort" aria-label="Ordina"><option value="name">Consigliati</option><option value="asc">Prezzo crescente</option><option value="desc">Prezzo decrescente</option></select></div></div>
+      <div id="catalog" class="grid"></div></div><div id="product-detail" hidden></div>
       <section id="basket" hidden>
         <h2>Carrello</h2>
         <div id="basket-items"></div>
