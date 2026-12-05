@@ -1,4 +1,5 @@
 import { $, authCallback, button, catalogLink, cents, db, field, formatPrice, image, money, node, notice, result, values } from './commerce.js'
+import { palette, slugFromName, slugWithSuffix, contrastColor } from './shop-setup.js'
 import { photoUrls, previewPhoto, uploadPhoto } from './photos.js'
 
 const shopForm = $('shop-form')
@@ -7,14 +8,18 @@ const showCover = previewPhoto(field(shopForm, 'cover'), $('cover-preview'))
 const showProductPhoto = previewPhoto(field($('product-form'), 'photo'), $('product-photo-preview'))
 const showLogo = previewPhoto(field(shopForm, 'logo'), $('logo-preview'))
 let wizardStep = 1
+let manualSlug = false
 function showWizard(active, step = 1) {
   wizardStep = step
   for (const part of shopForm.querySelectorAll('[data-step]')) part.hidden = active && Number(part.dataset.step) !== step
   $('wizard-progress').hidden = !active
+  $('wizard-track').hidden = !active
+  ;[...$('wizard-track').children].forEach((el,i)=>{el.classList.toggle('complete',i+1<step);el.toggleAttribute('aria-current',i+1===step)})
   $('wizard-progress').textContent = 'Passaggio ' + step + ' di 4'
   $('wizard-back').hidden = !active || step === 1
   $('wizard-next').hidden = !active || step === 4
   $('save-shop').hidden = active && step !== 4
+  $('back-to-customization').hidden = active && step !== 4
 }
 $('wizard-back').onclick = () => showWizard(true, wizardStep - 1)
 $('wizard-next').onclick = () => {
@@ -22,18 +27,54 @@ $('wizard-next').onclick = () => {
   for (const input of inputs) if (!input.reportValidity()) return
   showWizard(true, wizardStep + 1)
 }
+$('show-shop-preview').onclick=()=> $('store-preview').scrollIntoView({block:'start'})
+$('back-to-customization').onclick=()=>shopForm.querySelector('[data-step="4"]').scrollIntoView({block:'start'})
+const slugInput = field(shopForm,'slug')
+function setSlugMode(editable) {
+  manualSlug = editable
+  slugInput.readOnly = !editable
+  $('edit-slug').textContent = editable ? 'Automatico' : 'Modifica'
+  $('slug-help').textContent = editable ? 'Usa lettere minuscole, numeri e trattini (3–50 caratteri).' : 'Creato automaticamente dal nome del negozio.'
+}
+$('edit-slug').onclick = () => {
+  setSlugMode(!manualSlug)
+  if (manualSlug) slugInput.focus()
+  else if (!store) slugInput.value = slugFromName(field(shopForm,'name').value)
+  else slugInput.value = store.slug
+  previewStore()
+}
 field(shopForm, 'name').addEventListener('input', () => {
-  if (!store) field(shopForm, 'slug').value = field(shopForm, 'name').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)
+  if (!store && !manualSlug) slugInput.value = slugFromName(field(shopForm,'name').value)
 })
-for (const palette of shopForm.querySelectorAll('[data-color]')) {
-  const input = field(shopForm, palette.dataset.color)
-  for (const color of ['#176be5','#24344b','#087f75','#446847','#a23c64','#b55d25','#6b46a3','#272727']) {
+slugInput.addEventListener('input',()=>{slugInput.value=slugInput.value.toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,50)})
+for (const group of shopForm.querySelectorAll('[data-color]')) {
+  const input = field(shopForm, group.dataset.color)
+  for (const [name,color] of palette) {
     const swatch = button('', () => { input.value = color; input.dispatchEvent(new Event('input',{bubbles:true})) })
     swatch.style.background = color
-    swatch.setAttribute('aria-label', color)
+    swatch.style.color = contrastColor(color)
+    swatch.setAttribute('aria-label', name + ' ' + color)
+    swatch.title = name
     swatch.dataset.value = color
-    palette.append(swatch)
+    group.append(swatch)
   }
+}
+const sampleImages = {
+  bag: new URL('./sample-products/bag.svg',import.meta.url).href,
+  shoe: new URL('./sample-products/shoe.svg',import.meta.url).href,
+  mug: new URL('./sample-products/mug.svg',import.meta.url).href,
+  vase: new URL('./sample-products/vase.svg',import.meta.url).href
+}
+const sampleProducts = [
+  ['Borsa a mano','Accessori',49.90,'bag'],['Sneaker casual','Calzature',59.90,'shoe'],
+  ['Tazza in ceramica','Casa',19.90,'mug'],['Vaso decorativo','Casa',29.90,'vase']
+]
+for (const [name,category,price,key] of sampleProducts) {
+  const card=node('div','');card.className='preview-product'
+  const photo=Object.assign(document.createElement('img'),{src:sampleImages[key],alt:name})
+  const info=node('div','');info.className='preview-product-info'
+  info.append(node('small',category),node('strong',name),node('b',money(price*100)),node('span','Scopri →'))
+  card.append(photo,info);$('preview-products').append(card)
 }
 let displayedPhotos = new Map()
 if (location.hash === '#register') $('registration').open = true
@@ -183,6 +224,7 @@ const customerEditor = entity('customer', 'customers', 'cliente', data => ({
 
 function resetForms() {
   shopForm.reset()
+  setSlugMode(false)
   showCover()
   showLogo()
   productEditor.reset()
@@ -195,15 +237,32 @@ function resetForms() {
 }
 
 function previewStore() {
-  const { name, description, slug, accent } = values(shopForm)
+  const { name, description, slug, accent, secondary_color, categories } = values(shopForm)
   $('preview-name').textContent = name.trim() || 'Il mio negozio'
-  $('preview-description').textContent = description.trim()
-  $('preview-address').textContent = slug.trim() ? 'Indirizzo catalogo: ' + slug.trim() : ''
-  $('store-preview').style.setProperty('--store-accent', accent)
-  $('store-preview').style.color = field(shopForm,'secondary_color').value
-  for (const palette of shopForm.querySelectorAll('[data-color]')) for (const swatch of palette.children) swatch.setAttribute('aria-pressed', String(swatch.dataset.value === field(shopForm,palette.dataset.color).value))
+  $('preview-logo-placeholder').textContent = (name.trim()[0] || 'N').toUpperCase()
+  $('preview-description').textContent = description.trim() || 'La descrizione del tuo negozio apparirà qui.'
+  $('preview-address').textContent = slug.trim() ? 'Indirizzo: ' + new URL(catalogLink(slug),location.href).href : 'L’indirizzo verrà generato dal nome.'
+  const preview=$('store-preview')
+  preview.style.setProperty('--store-accent', accent)
+  preview.style.setProperty('--store-secondary', secondary_color)
+  preview.style.setProperty('--store-accent-ink', contrastColor(accent))
+  preview.style.setProperty('--store-secondary-ink', contrastColor(secondary_color))
+  const labels = categories.split(',').map(x=>x.trim()).filter(Boolean).slice(0,4)
+  $('preview-categories').replaceChildren(...['Tutti',...(labels.length?labels:['Accessori','Casa','Novità'])].map(text=>node('span',text)))
+  for (const group of shopForm.querySelectorAll('[data-color]')) {
+    const selected=field(shopForm,group.dataset.color).value
+    $(group.dataset.color+'-value').textContent=palette.find(([,color])=>color===selected)?.[0] || selected.toUpperCase()
+    for (const swatch of group.children) {
+      const active=swatch.dataset.value===selected
+      swatch.setAttribute('aria-pressed', String(active))
+      swatch.textContent=active?'✓':''
+    }
+  }
+  $('preview-default-banner').hidden = !$('cover-preview').hidden
+  $('preview-logo-placeholder').hidden = !$('logo-preview').hidden
 }
 shopForm.addEventListener('input', previewStore)
+shopForm.addEventListener('change', previewStore)
 
 async function selectStore(id) {
   store = stores.find(item => item.id === id) || null
@@ -260,6 +319,7 @@ async function refresh() {
   displayedPhotos = photos
   if (!field(shopForm, 'cover').files.length) showCover(photos.get(store.cover_path))
   if (!field(shopForm, 'logo').files.length) showLogo(photos.get(store.logo_path))
+  previewStore()
   model = { products, variants, customers, orders, subscription }
   render()
 }
@@ -386,8 +446,20 @@ submit(shopForm, async data => {
   const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, secondary_color: data.secondary_color, shop_type: data.shop_type, categories: [...new Set(data.categories.split(',').map(x => x.trim()).filter(Boolean))].slice(0,20), published: data.published === 'on' }
   if (data.logo.size) row.logo_path = await uploadPhoto(data.logo)
   if (data.cover.size) row.cover_path = await uploadPhoto(data.cover)
-  const query = store ? db.from('stores').update(row).eq('id', store.id) : db.from('stores').insert(row)
-  const saved = await result(query.select('id').single())
+  const creatingAuto = !store && !manualSlug
+  if (creatingAuto) row.slug = slugFromName(row.name)
+  let saved
+  const baseSlug=row.slug
+  for(let attempt=0;attempt<5;attempt++) {
+    try {
+      const query = store ? db.from('stores').update(row).eq('id', store.id) : db.from('stores').insert(row)
+      saved = await result(query.select('id').single())
+      break
+    } catch(error) {
+      if (!creatingAuto || error.code !== '23505' || attempt === 4) throw error
+      row.slug=slugWithSuffix(baseSlug,crypto.randomUUID().slice(0,8))
+    }
+  }
   const creating = !store
   await loadStores(saved.id)
   if (creating) location.hash = 'shop-products'

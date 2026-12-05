@@ -73,18 +73,18 @@
         <h2 id="store-settings-title">Crea il tuo negozio</h2>
         <div class="store-setup">
         <form id="shop-form">
-          <div id="wizard-progress" hidden></div>
+          <div id="wizard-progress" hidden></div><div id="wizard-track" class="wizard-track" hidden aria-label="Avanzamento"><span>1</span><span>2</span><span>3</span><span>4</span></div>
           <fieldset data-step="1"><legend>Identità del negozio</legend><div class="fields">
             <label>Nome <input name="name" required maxlength="80"></label>
-            <label>Indirizzo catalogo <input name="slug" required pattern="[a-z0-9][a-z0-9\-]{2,49}" placeholder="il-mio-negozio"></label>
+            <div class="slug-setting"><label for="shop-slug">Indirizzo del catalogo</label><div class="slug-row"><input id="shop-slug" name="slug" required readonly pattern="[a-z0-9][a-z0-9\-]{2,49}" placeholder="generato dal nome"><button type="button" class="secondary" id="edit-slug">Modifica</button></div><small id="slug-help">Creato automaticamente dal nome del negozio.</small></div>
 
           </div>
           <label>Descrizione breve <textarea name="description" maxlength="500"></textarea></label></fieldset>
           <fieldset data-step="2"><legend>Tipo di negozio</legend><label>Attività<select name="shop_type" required><option>Moda e accessori</option><option>Casa e arredamento</option><option>Alimentari</option><option>Elettronica</option><option>Artigianato</option><option>Servizi</option><option selected>Altro</option></select></label></fieldset>
           <fieldset data-step="3"><legend>Categorie iniziali</legend><label>Categorie, separate da virgola<input name="categories" maxlength="400" placeholder="Scarpe, Abbigliamento, Accessori"></label><p>Potrai aggiungerne altre dal gestionale.</p></fieldset>
           <fieldset data-step="4"><legend>Personalizza la vetrina</legend>
-          <label>Colore principale <input name="accent" type="color" value="#176be5"></label><div class="swatches" data-color="accent"></div>
-          <label>Colore secondario <input name="secondary_color" type="color" value="#24344b"></label><div class="swatches" data-color="secondary_color"></div>
+          <div class="palette-label"><strong>Colore principale</strong><span id="accent-value"></span></div><div class="swatches" data-color="accent" role="group" aria-label="Colore principale"></div><label class="custom-color">Colore personalizzato <input name="accent" type="color" value="#176be5"></label>
+          <div class="palette-label"><strong>Colore secondario</strong><span id="secondary_color-value"></span></div><div class="swatches" data-color="secondary_color" role="group" aria-label="Colore secondario"></div><label class="custom-color">Colore personalizzato <input name="secondary_color" type="color" value="#24344b"></label><button type="button" class="secondary preview-jump" id="show-shop-preview">Vedi anteprima del negozio ↓</button>
           <div class="photo-picker"><span>Logo del negozio</span><input name="logo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden><button type="button" class="secondary" data-photo-picker>Sfoglia logo</button><span data-photo-filename></span></div>
           <div class="photo-picker">
             <span>Copertina del negozio</span>
@@ -96,11 +96,20 @@
           </fieldset><div class="actions"><button type="button" id="wizard-back" class="secondary" hidden>Indietro</button><button type="button" id="wizard-next" hidden>Continua</button><button id="save-shop">Salva negozio</button></div>
         </form>
         <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
-          <img id="cover-preview" class="cover-photo" alt="" hidden>
-          <img id="logo-preview" class="logo-preview" alt="Logo negozio" hidden><small>Anteprima vetrina</small>
-          <h3 id="preview-name">Il mio negozio</h3>
-          <p id="preview-description"></p>
-          <small id="preview-address"></small>
+          <div class="preview-heading"><strong>Anteprima del negozio</strong><span>In diretta</span></div>
+          <p class="preview-note">Una simulazione del tuo catalogo su smartphone. Gli articoli sono solo esempi.</p>
+          <div class="preview-phone">
+            <div class="preview-header"><img id="logo-preview" class="logo-preview" alt="Logo negozio" hidden><span id="preview-logo-placeholder" class="preview-logo-placeholder" aria-hidden="true">N</span><strong id="preview-name">Il mio negozio</strong><span aria-hidden="true">♡</span><span aria-hidden="true">▢</span></div>
+            <div class="preview-body">
+              <div class="preview-banner"><img id="cover-preview" class="cover-photo" alt="Copertina negozio" hidden><div id="preview-default-banner"><img src="./negozio.webp" alt=""><div><strong>Scopri la nostra selezione</strong><small>Novità e ispirazioni</small></div></div></div>
+              <p id="preview-description">La descrizione del tuo negozio apparirà qui.</p>
+              <div class="preview-search" aria-hidden="true">⌕ &nbsp; Cerca un prodotto...</div>
+              <div class="preview-pills" id="preview-categories"></div>
+              <div class="preview-count"><span>4 articoli</span><span>Consigliati ⌄</span></div>
+              <div class="preview-products" id="preview-products"></div>
+            </div>
+          </div>
+          <small id="preview-address"></small><button type="button" id="back-to-customization" class="secondary preview-jump">Torna alla personalizzazione ↑</button>
         </aside>
         </div>
         <a id="catalog-link" hidden>Apri catalogo pubblico</a>
