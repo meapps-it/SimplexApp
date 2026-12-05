@@ -1,3 +1,4 @@
+import { contrastColor } from './shop-setup.js'
 import { $, button, db, image, money, node, notice, result, values } from './commerce.js'
 import { photoUrls } from './photos.js'
 
@@ -30,9 +31,32 @@ async function catalog() {
   document.title = store.name + ' · SimplexApp'
   document.body.style.setProperty('--accent', store.accent)
   document.body.style.setProperty('--secondary', store.secondary_color || '#24344b')
+  document.body.style.setProperty('--accent-ink',contrastColor(store.accent))
+  document.body.style.setProperty('--secondary-ink',contrastColor(store.secondary_color||'#24344b'))
+  const orderingEnabled=store.orders_enabled!==false
+  $('basket-link').hidden=!orderingEnabled
   $('public-shop').hidden = false
   notice('')
-
+  const visitorKey='simplex-commerce-visit:'+slug
+  let visitId=crypto.randomUUID()
+  try{visitId=sessionStorage.getItem(visitorKey)||visitId;sessionStorage.setItem(visitorKey,visitId)}catch{}
+  const track=product_key=>{if(!demo)db.rpc('commerce_catalog_view',{store_slug:slug,session_key:visitId,product_key}).then(()=>{},()=>{})}
+  track(null)
+  const banner=$('public-banner')
+  if(store.promo_banner){banner.textContent=store.promo_banner;banner.hidden=false}
+  const infoBox=$('public-info')
+  if(infoBox){
+    for(const [title,value] of [['Negozio',store.business_name],['Pagamenti',store.payment_info],['Spedizioni',store.shipping_info],['Privacy',store.privacy_text],['Condizioni di vendita',store.terms_text]])if(value){const d=node('details','');d.append(node('summary',title),node('p',value));infoBox.append(d)}
+    if(store.social_url){try{const url=new URL(store.social_url);if(url.protocol==='https:')infoBox.append(Object.assign(node('a','Contatti e social'),{href:url.href,rel:'noopener noreferrer',target:'_blank'}))}catch{}}
+  }
+  const favoritesEnabled=store.favorites_enabled!==false
+  const favoriteKey='simplex-commerce-favorites:'+slug
+  let favorites=new Set()
+  try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey))||[])}catch{}
+  let onlyFavorites=false
+  $('favorite-filter').hidden=!favoritesEnabled
+  $('favorite-filter').onclick=()=>{onlyFavorites=!onlyFavorites;$('favorite-filter').setAttribute('aria-pressed',String(onlyFavorites));render()}
+  function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]))}catch{};render()}
   const inventory = new Map()
   for (const product of store.products) {
     for (const variant of product.variants.length ? product.variants : [null]) {
@@ -41,7 +65,7 @@ async function catalog() {
         variant_id: variant?.id || null,
         label: variant ? product.name + ' · ' + variant.name : product.name,
         price: variant?.price_minor ?? product.price_minor,
-        available: variant?.available ?? true
+        available: variant?.available ?? product.available ?? true
       })
     }
   }
@@ -65,7 +89,7 @@ async function catalog() {
 
   function displayBasket() {
     $('basket-link').textContent = 'Carrello (' + [...basket.values()].reduce((a,b)=>a+b,0) + ')'
-    $('basket').hidden = basket.size === 0
+    $('basket').hidden = !orderingEnabled || basket.size === 0
     $('buyer-auth').hidden = !!session || demo
     $('checkout').hidden = !session && !demo
     $('buyer-auth').inert = busy
@@ -129,13 +153,13 @@ async function catalog() {
     await result(db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split('#')[0] } }))
     notice('Controlla la posta. Apri il link nello stesso browser per ritrovare il carrello.')
   })
-  submit($('checkout'), async ({ name }) => {
+  submit($('checkout'), async ({ name,coupon }) => {
     const lines = [...basket].map(([id, quantity]) => {
       const { product_id, variant_id } = inventory.get(id)
       return { product_id, variant_id, quantity }
     })
-    const id = demo ? 'DEMO (nessun ordine reale)' : await result(db.rpc('commerce_catalog_order', {
-      store_slug: slug, buyer_name: name.trim(), lines, request_id: requestId
+    const id = demo ? 'DEMO (nessun ordine reale)' : await result(db.rpc('commerce_catalog_order_discount', {
+      store_slug: slug, buyer_name: name.trim(), lines, request_id: requestId,coupon:coupon||''
     }))
     basket.clear()
     requestId = crypto.randomUUID()
@@ -144,6 +168,7 @@ async function catalog() {
     notice('Ordine ricevuto. Riferimento ' + id)
   })
 
+  $('checkout').querySelector('[name=coupon]').addEventListener('input',()=>{requestId=crypto.randomUUID();save()})
   if (!demo) db.auth.onAuthStateChange((_event, current) => {
     session = current
     displayBasket()
@@ -159,7 +184,7 @@ async function catalog() {
   }
   function render() {
     const search = $('query').value.trim().toLocaleLowerCase('it')
-    const products = store.products.filter(p => (!category || p.category === category) && [p.name,p.category,p.description,...p.variants.map(v=>v.name)].some(text => (text || '').toLocaleLowerCase('it').includes(search)))
+    const products = store.products.filter(p => (!onlyFavorites || favorites.has(p.id)) && (!category || p.category === category) && [p.name,p.brand,p.sku,p.subcategory,p.category,p.description,...p.variants.map(v=>v.name)].some(text => (text || '').toLocaleLowerCase('it').includes(search)))
     if ($('sort').value !== 'name') products.sort((a,b)=>($('sort').value==='asc'?1:-1)*(a.price_minor-b.price_minor))
     for(const pill of $('categories').children) pill.setAttribute('aria-pressed',String(pill.dataset.category===category))
     $('product-count').textContent=products.length+' articoli'
@@ -174,6 +199,9 @@ async function catalog() {
       if(urls.length>1) { const count=node('small',urls.length+' foto'); preview.append(count) }
       const info=node('div','');info.className='card-info'
       info.append(node('small',product.category),node('h2',product.name),node('strong',money(product.price_minor)),button('Scopri →',()=>open(product),'secondary discover'))
+      if(product.featured||product.is_new) info.prepend(node('small',[product.featured?'In evidenza':'',product.is_new?'Novità':''].filter(Boolean).join(' · ')))
+      if(product.original_price_minor>product.price_minor)info.prepend(node('small','Promo · prima '+money(product.original_price_minor)))
+      if(favoritesEnabled)info.append(button(favorites.has(product.id)?'♥ Salvato':'♡ Salva',()=>toggleFavorite(product.id),'secondary'))
       card.append(preview,info)
       return card
     })
@@ -191,6 +219,7 @@ async function catalog() {
     detail.hidden=!product
     detail.replaceChildren()
     if(!product) return
+    track(product.id)
     const back=button('← Catalogo',()=>{location.hash='catalogo'},'secondary')
     detail.append(back,node('small',product.category),node('h1',product.name))
     const price=node('strong',money(product.price_minor));price.className='detail-price';detail.append(price)
@@ -209,7 +238,7 @@ async function catalog() {
       }
       select(0);detail.append(gallery,thumbs)
     }
-    const description=node('section','');description.append(node('h2','Dettagli dell’articolo'),node('p',product.description || 'Descrizione non disponibile.'),node('p','Categoria: '+(product.category || 'Non specificata')));detail.append(description)
+    const description=node('section','');description.append(node('h2','Dettagli dell’articolo'),node('p',product.description || 'Descrizione non disponibile.'),node('p','Categoria: '+(product.category || 'Non specificata')),node('p',[product.brand,product.sku&&'Codice '+product.sku,product.subcategory].filter(Boolean).join(' · ')));detail.append(description)
     const options=node('section','');options.append(node('h2','Prepara il tuo ordine'))
     const variant=node('select','');variant.setAttribute('aria-label','Variante')
     if(product.variants.length){
@@ -222,13 +251,18 @@ async function catalog() {
     const bar=node('div','');bar.className='order-bar'
     const label=node('label','Quantità');label.append(quantity)
     bar.append(label,button('Ordina ora',()=>{
+      if(!product.variants.length && product.available===false){notice('Articolo esaurito.',true);return}
       if(product.variants.length&&!variant.value){variant.focus();notice('Scegli una variante.',true);return}
       if(!quantity.reportValidity() || !Number.isInteger(Number(quantity.value)))return
       const id=variant.value || product.id
       if((basket.get(id)||0)+Number(quantity.value)>99 || (!basket.has(id)&&basket.size>=50))return notice('Limite del carrello raggiunto.',true)
       change(id,Number(quantity.value));location.hash='catalogo';setTimeout(()=>$('basket').scrollIntoView({behavior:'smooth'}),0)
     },'order-cta'))
-    detail.append(options,bar)
+    if(orderingEnabled)detail.append(options,bar)
+    else detail.append(node('p','Catalogo informativo: contatta il negozio per informazioni.'))
+    if(favoritesEnabled)detail.append(button(favorites.has(product.id)?'♥ Salvato':'♡ Salva',()=>{toggleFavorite(product.id);route()},'secondary'))
+    const related=store.products.filter(p=>p.id!==product.id&&p.category===product.category).slice(0,4)
+    if(related.length){const sec=node('section','');sec.append(node('h2','Potrebbero piacerti'));for(const p of related)sec.append(button(p.name+' · '+money(p.price_minor),()=>open(p),'secondary'));detail.append(sec)}
     window.scrollTo(0,0)
   }
   $('basket-link').onclick=()=>{ if(basket.size){location.hash='catalogo';setTimeout(()=>$('basket').scrollIntoView(),0)}else notice('Il carrello è vuoto.') }

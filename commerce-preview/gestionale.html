@@ -7,6 +7,7 @@
   <title>Gestionale negozi · SimplexApp</title>
   <link rel="stylesheet" href="./commerce.css">
   <link rel="stylesheet" href="./control-panel.css">
+  <link rel="stylesheet" href="./merchant-buttons.css">
   <script type="module" src="./panel-navigation.js"></script>
   <script type="module" src="./merchant.js"></script>
 </head>
@@ -33,6 +34,9 @@
       <details id="registration">
         <summary>Crea un account</summary>
         <form id="register">
+          <label>Nome del negoziante o del negozio <input name="merchant_label" required maxlength="100"></label>
+          <label>Telefono personale <input type="tel" name="merchant_phone" required autocomplete="tel" maxlength="40"></label>
+          <p>Il numero resta nel profilo privato.</p>
           <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label>Password (almeno 12 caratteri) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
           <button>Registrati</button>
@@ -46,22 +50,17 @@
         <button>Salva password</button>
       </form>
     </section>
-    <div id="super-dashboard" class="control-panel" hidden>
-      <nav class="panel-nav"><strong>Super Admin</strong><a href="#admin-overview">Panoramica</a><a href="#admin-stores">Negozi</a><a href="#admin-billing">Abbonamenti</a></nav>
-      <div class="panel-content"><div class="actions panel-toolbar"><button id="admin-refresh">Aggiorna</button><button id="admin-logout" class="secondary">Esci</button></div>
-      <section id="admin-overview"><h2>Panoramica piattaforma</h2><div id="admin-metrics" class="grid"></div></section>
-      <section id="admin-stores"><h2>Negozi registrati</h2><label>Cerca negozio o email<input id="admin-search" type="search"></label><div id="admin-list"></div></section>
-      <section id="admin-billing"><h2>Stato abbonamenti</h2><div id="admin-subscriptions"></div></section></div>
-    </div>
+    <a id="platform-admin" hidden href="./super-admin.html">Amministrazione piattaforma</a>
     <div id="dashboard" class="control-panel" hidden>
       <nav class="panel-nav" aria-label="Pannello di controllo">
         <strong>Pannello di controllo</strong>
+        <a href="#my-account">Panoramica</a>
         <a href="#store-settings">Negozio</a>
         <a href="#shop-products" data-management-link hidden>Prodotti</a>
         <a href="#shop-variants" data-management-link hidden>Varianti</a>
         <a href="#shop-customers" data-management-link hidden>Clienti</a>
         <a href="#shop-orders" data-management-link hidden>Ordini</a>
-        <a href="#shop-billing" data-management-link hidden>Abbonamento</a>
+        <a href="#shop-stats" data-management-link hidden>Statistiche</a><a href="#shop-business" data-management-link hidden>Impostazioni</a><a href="#shop-billing" data-management-link hidden>Abbonamento</a>
       </nav>
       <div class="panel-content">
       <div class="actions panel-toolbar">
@@ -69,6 +68,29 @@
         <button id="new-shop" class="secondary">Nuovo negozio</button>
         <button id="logout" class="secondary">Esci</button>
       </div>
+      <section id="my-account" hidden>
+        <h2>Il mio pannello</h2><div id="dashboard-metrics" class="overview-metrics"></div><p id="new-order-alert" role="status" class="soft-panel" hidden></p>
+        <p>Accesso effettuato come <strong id="account-email"></strong></p>
+        <details><summary>Profilo commerciante</summary>
+          <form id="merchant-profile"><label>Nome del negoziante o del negozio <input name="merchant_label" maxlength="100"></label><div class="fields">
+            <label>Nome <input name="first_name" autocomplete="given-name" maxlength="80"></label>
+            <label>Cognome <input name="last_name" autocomplete="family-name" maxlength="80"></label>
+            <label>Telefono personale (facoltativo) <input type="tel" name="merchant_phone" autocomplete="tel" maxlength="40"></label>
+          </div>
+            <p>I recapiti personali sono riservati.</p>
+            <button>Salva profilo</button>
+          </form>
+        </details>
+        <h3>I miei negozi</h3>
+        <p id="account-empty" hidden>Non hai ancora un negozio. Creane uno per preparare il tuo catalogo.</p>
+        <div id="account-stores" class="grid"></div><div id="archived-stores" hidden><h3>Archivio negozi eliminati</h3><div id="archive-list"></div></div>
+        <div class="actions">
+          <button type="button" class="secondary" id="account-new-shop">Crea un negozio</button>
+          <a data-management-link hidden href="#shop-products">Prodotti</a>
+          <a data-management-link hidden href="#shop-orders">Ordini</a>
+          <a data-management-link hidden href="#shop-billing">Abbonamento</a>
+        </div>
+      </section>
       <section id="store-settings">
         <h2 id="store-settings-title">Crea il tuo negozio</h2>
         <div class="store-setup">
@@ -92,7 +114,7 @@
             <button type="button" class="secondary" data-photo-picker aria-label="Sfoglia — Copertina del negozio">Sfoglia</button>
             <span data-photo-filename aria-live="polite"></span>
           </div>
-          <label><input name="published" type="checkbox"> Pubblica il catalogo</label>
+          <p id="draft-hint">Il nuovo negozio viene salvato in bozza. Potrai pubblicarlo in seguito.</p><label id="publish-shop" hidden><input name="published" type="checkbox"> Pubblica il catalogo</label><p id="store-suspended" hidden>Vetrina sospesa da SimplexApp. Puoi continuare a gestire prodotti e ordini.</p>
           </fieldset><div class="actions"><button type="button" id="wizard-back" class="secondary" hidden>Indietro</button><button type="button" id="wizard-next" hidden>Continua</button><button id="save-shop">Salva negozio</button></div>
         </form>
         <aside class="store-preview" id="store-preview" aria-label="Anteprima vetrina">
@@ -113,17 +135,20 @@
         </aside>
         </div>
         <a id="catalog-link" hidden>Apri catalogo pubblico</a>
+        <div id="delete-shop-zone" class="delete-shop-zone" hidden><h3>Elimina negozio</h3><p>Il catalogo sarà ritirato e il negozio archiviato. L’account rimane attivo. Gli ordini, i dati associati e le immagini non verranno cancellati definitivamente.</p><button type="button" class="danger" id="delete-shop">Elimina negozio</button></div>
       </section>
       <div id="management" hidden>
         <section id="shop-products">
-          <h2>Prodotti</h2>
-          <form id="product-form">
+          <div class="section-heading"><div><small>Catalogo</small><h2>Prodotti</h2></div><button type="button" id="new-product">+ Nuovo prodotto</button></div>
+          <div class="list-toolbar"><label>Cerca prodotto<input id="product-search" type="search" placeholder="Nome, marca, codice"></label><label>Stato<select id="product-filter"><option value="all">Tutti</option><option value="published">Pubblicati</option><option value="draft">Bozze</option><option value="archived">Archiviati</option></select></label></div>
+          <details><summary>Importazione CSV e azioni multiple</summary><p>CSV con intestazioni name, price, category, brand, sku (prezzo in euro, separatore virgola).</p><input type="file" id="csv-file" accept=".csv,text/csv"><button type="button" id="csv-import">Importa prodotti in bozza</button><div class="actions"><button type="button" id="bulk-publish">Pubblica selezionati</button><button type="button" id="bulk-draft" class="secondary">Sospendi selezionati</button><button type="button" id="bulk-archive" class="danger">Archivia selezionati</button></div></details>
+          <form id="product-form" hidden>
             <div class="fields">
               <label>Nome <input name="name" required maxlength="120"></label>
               <label>Prezzo (€) <input name="price" type="number" step="0.01" min="0" max="999999.99" required></label>
-              <label>Categoria <input name="category" maxlength="80" list="shop-categories"><datalist id="shop-categories"></datalist></label>
+              <label>Marca <input name="brand" maxlength="120"></label><label>Codice articolo <input name="sku" maxlength="80"></label><label>Sottocategoria <input name="subcategory" maxlength="80"></label><label>Prezzo di acquisto (€)<input name="cost" type="number" min="0" max="999999.99" step=".01"></label><label>Scorte (vuoto = non gestite)<input name="stock" type="number" min="0" max="1000000"></label><label>Categoria <input name="category" maxlength="80" list="shop-categories"><datalist id="shop-categories"></datalist></label>
             </div>
-            <label>Descrizione <textarea name="description" maxlength="1000"></textarea></label>
+            <label>Descrizione <textarea name="description" maxlength="1000"></textarea></label><p id="margin-preview" class="soft-panel"></p><div class="fields"><label>Prezzo promozionale (€)<input name="promo" type="number" min="0" max="999999.99" step=".01"></label><label>Fine promozione<input name="promo_until" type="datetime-local"></label></div><div class="actions"><label><input name="featured" type="checkbox"> In evidenza</label><label><input name="is_new" type="checkbox"> Novità</label></div>
             <div class="photo-picker">
             <span>Foto del prodotto</span>
             <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
@@ -131,7 +156,7 @@
             <span data-photo-filename aria-live="polite"></span>
           </div>
             <label>Altre foto della galleria (max 8)<input name="gallery" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><img id="product-photo-preview" class="product-photo-preview" alt="Anteprima foto prodotto" hidden>
-            <label><input name="published" type="checkbox"> Visibile nel catalogo</label>
+            <div id="gallery-editor" class="gallery-editor"></div><label><input name="published" type="checkbox"> Visibile nel catalogo</label>
             <div class="actions"><button id="product-submit">Aggiungi prodotto</button><button type="button" class="secondary" id="product-cancel" hidden>Annulla</button></div>
           </form>
           <div id="products" class="grid"></div>
@@ -142,7 +167,7 @@
             <div class="fields">
               <label>Prodotto <select name="product_id" required></select></label>
               <label>Nome <input name="name" placeholder="Blu / M" required maxlength="100"></label>
-              <label>SKU <input name="sku" maxlength="80"></label>
+              <label>SKU <input name="sku" maxlength="80"></label><label>Taglia <input name="size" maxlength="80"></label><label>Colore <input name="color" maxlength="80"></label><label>Misura <input name="measurement" maxlength="80"></label>
               <label>Prezzo (€), facoltativo <input name="price" type="number" step="0.01" min="0" max="999999.99"></label>
               <label>Scorte <input name="stock" type="number" min="0" max="1000000" step="1" value="0" required></label>
             </div>
@@ -151,18 +176,18 @@
           <ul id="variants"></ul>
         </section>
         <section id="shop-customers">
-          <h2>Clienti</h2>
+          <h2>Clienti</h2><label>Ricerca cliente<input id="customer-search" type="search"></label>
           <form id="customer-form">
             <div class="fields">
               <label>Nome <input name="name" maxlength="120" required></label>
-              <label>Email <input name="email" type="email" maxlength="254" required></label>
+              <label>Email <input name="email" type="email" maxlength="254" required></label><label>Telefono<input name="phone" maxlength="50" type="tel"></label><label>Indirizzo di spedizione<textarea name="shipping_address" maxlength="1000"></textarea></label><label>Note private<textarea name="notes" maxlength="2000"></textarea></label>
             </div>
             <div class="actions"><button id="customer-submit">Aggiungi cliente</button><button type="button" class="secondary" id="customer-cancel" hidden>Annulla</button></div>
           </form>
           <ul id="customers"></ul>
         </section>
         <section id="shop-orders">
-          <h2>Ordini</h2>
+          <h2>Ordini</h2><div class="list-toolbar"><label>Cerca negli ordini<input id="order-search" type="search"></label><label>Stato<select id="order-filter"><option value="">Tutti</option><option value="new">Nuovi</option><option value="confirmed">Confermati</option><option value="completed">Completati</option><option value="cancelled">Annullati</option></select></label></div>
           <form id="order-form">
             <label>Cliente <select name="customer" required></select></label>
             <div id="order-lines"></div>
@@ -174,13 +199,16 @@
             <button type="button" class="secondary" id="orders-next" hidden>Ordini precedenti</button>
           </div>
         </section>
+        <section id="shop-stats"><h2>Statistiche</h2><label>Periodo<select id="stats-period"><option value="1">Oggi</option><option value="30" selected>Ultimi 30 giorni</option><option value="365">Ultimi 365 giorni</option></select></label><div id="stats-metrics" class="overview-metrics"></div><h3>Prodotti più venduti</h3><div id="stats-best"></div><h3>Andamento giornaliero</h3><div id="stats-trend"></div></section>
+        <section id="shop-business"><h2>Impostazioni aziendali e marketing</h2><form id="business-form"><label>Ragione sociale pubblica<input name="business_name" maxlength="160"></label><label>Dati aziendali riservati<textarea name="business_details" maxlength="2000"></textarea></label><label>Modalità di pagamento<textarea name="payment_info" maxlength="2000"></textarea></label><label>Spedizioni<textarea name="shipping_info" maxlength="2000"></textarea></label><label>Privacy<textarea name="privacy_text" maxlength="5000"></textarea></label><label>Condizioni di vendita<textarea name="terms_text" maxlength="5000"></textarea></label><label>Link social HTTPS<input name="social_url" type="url" maxlength="2048"></label><label>Banner promozionale<input name="promo_banner" maxlength="200"></label><label><input type="checkbox" name="favorites_enabled"> Attiva preferiti nel catalogo</label><label><input type="checkbox" name="orders_enabled"> Accetta ordini dal catalogo pubblico</label><button>Salva impostazioni</button></form><button type="button" id="export-shop" class="secondary">Esporta dati del negozio</button><h3>Codici sconto</h3><form id="discount-form"><div class="fields"><label>Codice<input name="code" required maxlength="40" pattern="[A-Za-z0-9_\-]+"></label><label>Tipo<select name="kind"><option value="percent">Percentuale</option><option value="fixed">Importo in euro</option></select></label><label>Valore<input name="amount" type="number" min=".01" step=".01" required></label><label>Scadenza<input name="expires_at" type="datetime-local" required></label></div><button>Crea codice sconto</button></form><div id="discount-list"></div></section>
         <section id="shop-billing">
           <h2>Abbonamento SimplexApp</h2>
           <p id="billing"></p>
+          <p id="test-billing" hidden></p>
         </section>
       </div>
       </div>
     </div>
   </main>
-</body>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><form method="dialog" id="delete-confirm-form"><h2 id="delete-title">Elimina negozio</h2><p>Il catalogo sarà ritirato e i dati archiviati senza eliminare l’account. Completa gli ordini e disattiva eventuali abbonamenti prima di procedere.</p><label>Digita esattamente <strong id="delete-name"></strong><input id="delete-confirmation" autocomplete="off" required></label><div class="actions"><button type="button" class="secondary" id="delete-cancel">Annulla</button><button class="danger" id="delete-submit" disabled>Elimina negozio</button></div></form></dialog></body>
 </html>

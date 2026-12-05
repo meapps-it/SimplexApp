@@ -1,3 +1,4 @@
+import { parseProductsCsv, margin } from './management-utils.js'
 import { $, authCallback, button, catalogLink, cents, db, field, formatPrice, image, money, node, notice, result, values } from './commerce.js'
 import { palette, slugFromName, slugWithSuffix, contrastColor } from './shop-setup.js'
 import { photoUrls, previewPhoto, uploadPhoto } from './photos.js'
@@ -50,12 +51,27 @@ slugInput.addEventListener('input',()=>{slugInput.value=slugInput.value.toLowerC
 for (const group of shopForm.querySelectorAll('[data-color]')) {
   const input = field(shopForm, group.dataset.color)
   for (const [name,color] of palette) {
-    const swatch = button('', () => { input.value = color; input.dispatchEvent(new Event('input',{bubbles:true})) })
-    swatch.style.background = color
-    swatch.style.color = contrastColor(color)
-    swatch.setAttribute('aria-label', name + ' ' + color)
-    swatch.title = name
+    const swatch = document.createElement('label')
+    swatch.className = 'color-swatch'
+    swatch.style.setProperty('--swatch-color',color)
+    swatch.style.setProperty('--swatch-ink',contrastColor(color))
     swatch.dataset.value = color
+    swatch.title = name
+    const radio = document.createElement('input')
+    radio.type = 'radio'
+    radio.name = 'palette_' + group.dataset.color
+    radio.value = color
+    radio.setAttribute('aria-label',name + ' ' + color)
+    const mark = node('span','✓')
+    mark.setAttribute('aria-hidden','true')
+    const selectColor = () => {
+      if (!radio.checked) return
+      input.value = color
+      previewStore()
+    }
+    radio.addEventListener('input',selectColor)
+    radio.addEventListener('change',selectColor)
+    swatch.append(radio,mark)
     group.append(swatch)
   }
 }
@@ -77,9 +93,28 @@ for (const [name,category,price,key] of sampleProducts) {
   card.append(photo,info);$('preview-products').append(card)
 }
 let displayedPhotos = new Map()
+let editingGallery=[]
+const selectedProducts=new Set()
+function renderGallery(){
+ const container=$('gallery-editor')
+ container.replaceChildren(...editingGallery.map((path,index)=>{
+  const card=node('article','');const photo=image(displayedPhotos.get(path),'Foto '+(index+1))
+  if(photo)card.append(photo)
+  card.append(node('small',index===0?'Copertina':'Foto '+(index+1)))
+  for(const [label,move] of [['Copertina',0],['←',index-1],['→',index+1]])if(move>=0&&move<editingGallery.length&&move!==index)card.append(button(label,()=>{editingGallery.splice(index,1);editingGallery.splice(move,0,path);renderGallery()}))
+  card.append(button('Rimuovi',()=>{editingGallery.splice(index,1);renderGallery()},'danger'))
+  return card
+ }))
+}
+const productForm=$('product-form')
+function updateMargin(){const m=margin(field(productForm,'price').value,field(productForm,'cost').value);$('margin-preview').textContent=m===null?'Margine: inserisci il costo di acquisto.':'Margine unitario stimato: '+money(m)}
+productForm.addEventListener('input',updateMargin)
+
+const adminLogin = location.hash === '#super-admin'
 if (location.hash === '#register') $('registration').open = true
 const statuses = { new: 'Nuovo', confirmed: 'Confermato', completed: 'Completato', cancelled: 'Annullato' }
 let stores = []
+let canCreate = false
 let store = null
 let model = { products: [], variants: [], customers: [], orders: [], subscription: null }
 let pendingOrder = null
@@ -105,7 +140,9 @@ function action(control, work, success = '') {
       const messages = {
         '23505': 'Questo indirizzo, nome variante o indirizzo email è già in uso.',
         '23503': 'Il record è collegato a un ordine e non può essere eliminato.',
-        '23514': 'Controlla i valori inseriti.',
+        '23514': error.message?.includes('suspended_store_is_unpublished')
+          ? 'Vetrina sospesa. Ricarica la pagina per aggiornare lo stato.'
+          : 'Controlla i valori inseriti.',
         invalid_photo: 'Scegli una foto JPG, PNG, WebP o AVIF fino a 8 MB.',
         '42501': 'Operazione non autorizzata.',
         invalid_credentials: 'Email o password errata.',
@@ -117,7 +154,7 @@ function action(control, work, success = '') {
       control.disabled = false
       $('management').inert = false
       $('shops').disabled = false
-      $('new-shop').disabled = false
+      $('new-shop').disabled = !canCreate
       $('logout').disabled = false
       $('shop-form').inert = false
     }
@@ -134,7 +171,7 @@ function options(select, rows, label, placeholder = 'Seleziona') {
 
 function editFields(form, record) {
   for (const input of form.elements) {
-    if (!input.name || input.type === 'file') continue
+    if (!input.name || input.type === 'file' || input.name.startsWith('palette_')) continue
     if (input.type === 'checkbox') input.checked = !!record[input.name]
     else input.value = record[input.name] ?? ''
   }
@@ -148,7 +185,7 @@ function entity(key, table, title, payload) {
   const reset = () => {
     editing = null
     form.reset()
-    if (key === 'product') showProductPhoto()
+    if (key === 'product') {showProductPhoto();editingGallery=[];renderGallery();updateMargin();form.hidden=true}
     submitButton.textContent = 'Aggiungi ' + title
     cancel.hidden = true
     if (key === 'variant') field(form, 'product_id').disabled = false
@@ -156,11 +193,14 @@ function entity(key, table, title, payload) {
   cancel.onclick = reset
   submit(form, async data => {
     const row = payload(data)
-    if (key === 'product' && data.photo.size) row.image_path = await uploadPhoto(data.photo)
     if (key === 'product') {
-      const gallery = [...field(form, 'gallery').files]
-      if (gallery.length > 8) throw {code:'invalid_photo'}
-      if (gallery.length) row.gallery_paths = await Promise.all(gallery.map(uploadPhoto))
+      const gallery=[...field(form,'gallery').files]
+      if(gallery.length+editingGallery.length+(data.photo.size?1:0)>9) throw {code:'P0001',message:'Massimo 9 immagini per prodotto.'}
+      let paths=[...editingGallery,...await Promise.all(gallery.map(uploadPhoto))]
+      if(data.photo.size) paths.unshift(await uploadPhoto(data.photo))
+      row.image_path=paths.shift()||null
+      row.gallery_paths=paths
+      if(row.image_path)row.image_url=''
     }
     if (editing) {
       await result(db.from(table).update(row).eq('id', editing).eq('store_id', store.id).select('id').single())
@@ -182,14 +222,16 @@ function entity(key, table, title, payload) {
           field(form, 'gallery').value = ''
           field(form, 'photo').value = ''
           showProductPhoto(displayedPhotos.get(record.image_path) || record.image_url)
+          editingGallery=[...new Set([record.image_path,...(record.gallery_paths||[])].filter(Boolean))];renderGallery()
         }
-        editFields(form, { ...record, price: formatPrice(record.price_minor) })
+        editFields(form, { ...record, price: formatPrice(record.price_minor), cost:formatPrice(record.cost_minor),promo:formatPrice(record.promo_price_minor),promo_until:record.promo_until?localDate(record.promo_until):'' })
+        if(key==='product'){form.hidden=false;updateMargin();form.scrollIntoView({block:'start'})}
         if (key === 'variant') field(form, 'product_id').disabled = true
         submitButton.textContent = 'Salva modifica'
         cancel.hidden = false
         field(form, 'name').focus()
       })
-      const remove = button('Elimina', null)
+      const remove = button('Elimina', null, 'danger')
       remove.onclick = action(remove, async () => {
         if (!confirm('Eliminare “' + record.name + '”?')) return
         await result(db.from(table).delete().eq('id', record.id).eq('store_id', store.id).select('id').single())
@@ -205,6 +247,7 @@ function entity(key, table, title, payload) {
 
 const productEditor = entity('product', 'products', 'prodotto', data => ({
   name: data.name.trim(),
+  brand:data.brand.trim(),subcategory:data.subcategory.trim(),sku:data.sku.trim(),cost_minor:data.cost===''?null:cents(data.cost),stock:data.stock===''?null:Number(data.stock),featured:data.featured==='on',is_new:data.is_new==='on',promo_price_minor:data.promo===''?null:cents(data.promo),promo_until:data.promo_until?new Date(data.promo_until).toISOString():null,
   category: data.category.trim(),
   description: data.description.trim(),
   price_minor: cents(data.price),
@@ -213,13 +256,13 @@ const productEditor = entity('product', 'products', 'prodotto', data => ({
 const variantEditor = entity('variant', 'variants', 'variante', data => ({
   ...(data.product_id && { product_id: data.product_id }),
   name: data.name.trim(),
-  sku: data.sku.trim(),
+  sku: data.sku.trim(),size:data.size.trim(),color:data.color.trim(),measurement:data.measurement.trim(),
   price_minor: data.price === '' ? null : cents(data.price),
   stock: Number(data.stock)
 }))
 const customerEditor = entity('customer', 'customers', 'cliente', data => ({
   name: data.name.trim(),
-  email: data.email.trim().toLowerCase()
+  email: data.email.trim().toLowerCase(),phone:data.phone.trim(),shipping_address:data.shipping_address.trim(),notes:data.notes.trim()
 }))
 
 function resetForms() {
@@ -237,7 +280,7 @@ function resetForms() {
 }
 
 function previewStore() {
-  const { name, description, slug, accent, secondary_color, categories } = values(shopForm)
+  const { name, description, slug, accent, secondary_color, categories } = Object.fromEntries(['name','description','slug','accent','secondary_color','categories'].map(key=>[key,field(shopForm,key).value]))
   $('preview-name').textContent = name.trim() || 'Il mio negozio'
   $('preview-logo-placeholder').textContent = (name.trim()[0] || 'N').toUpperCase()
   $('preview-description').textContent = description.trim() || 'La descrizione del tuo negozio apparirà qui.'
@@ -254,8 +297,8 @@ function previewStore() {
     $(group.dataset.color+'-value').textContent=palette.find(([,color])=>color===selected)?.[0] || selected.toUpperCase()
     for (const swatch of group.children) {
       const active=swatch.dataset.value===selected
-      swatch.setAttribute('aria-pressed', String(active))
-      swatch.textContent=active?'✓':''
+      swatch.querySelector('input').checked = active
+      swatch.classList.toggle('selected',active)
     }
   }
   $('preview-default-banner').hidden = !$('cover-preview').hidden
@@ -270,18 +313,24 @@ async function selectStore(id) {
   $('management').hidden = true
   $('catalog-link').hidden = !store?.published
   resetForms()
+  selectedProducts.clear()
+  for(const id of ['product-search','customer-search','order-search','order-filter'])$(id).value=''
+  $('product-filter').value='all'
+  if(store)editFields($('business-form'),store)
+  $('delete-shop-zone').hidden = !store
   $('store-settings-title').textContent = store ? 'Impostazioni vetrina' : 'Crea il tuo negozio'
   for (const link of document.querySelectorAll('[data-management-link]')) link.hidden = !store
   $('dashboard').dispatchEvent(new Event('panel-availability'))
-  if (store) {
-    editFields(shopForm, store)
-    field(shopForm,'categories').value = (store.categories || []).join(', ')
-  }
+  if (store) { editFields(shopForm, store); field(shopForm,'categories').value=(store.categories||[]).join(', ') }
   showWizard(!store)
-  $('shop-categories').replaceChildren(...(store?.categories || []).map(category => new Option(category)))
-  if (!store) location.hash = 'store-settings'
+  $('shop-categories').replaceChildren(...(store?.categories||[]).map(category=>new Option(category)))
+  if (!store) location.hash='store-settings'
+  $('draft-hint').hidden = !!store
+  $('publish-shop').hidden = !store
+  field(shopForm, 'published').disabled = !store || !!store.suspended
+  $('store-suspended').hidden = !store?.suspended
   previewStore()
-  if (!store) return
+  if (!store) {$('dashboard-metrics').replaceChildren();$('new-order-alert').hidden=true;return}
   $('catalog-link').href = catalogLink(store.slug)
   await refresh()
   $('management').hidden = false
@@ -289,7 +338,45 @@ async function selectStore(id) {
 
 async function loadStores(id) {
   stores = await result(db.from('stores').select().order('name'))
+  canCreate = await result(db.rpc('commerce_can_create_store'))
   options($('shops'), stores, row => row.name, 'Nuovo negozio')
+  if(!canCreate) $('shops').querySelector('option[value=""]').remove()
+  $('new-shop').hidden = !canCreate
+  $('new-shop').disabled = !canCreate
+  $('account-new-shop').hidden = !canCreate
+  const archived=await result(db.rpc('commerce_archived_stores'))
+  $('archived-stores').hidden=!archived.length
+  $('archive-list').replaceChildren(...archived.map(item=>{
+    const card=node('article','')
+    card.append(node('strong',item.name),node('p','Eliminato il '+new Date(item.archived_at).toLocaleDateString('it-IT')))
+    card.append(button('Scarica archivio ordini',()=>action(card.querySelector('button'),async()=>{
+      const data=await result(db.rpc('commerce_archive_export',{shop:item.id}))
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+      const link=Object.assign(document.createElement('a'),{href:url,download:'archivio-'+item.id+'.json'})
+      link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    })()))
+    return card
+  }))
+  $('account-empty').hidden = stores.length > 0
+  $('account-stores').replaceChildren(...stores.map(shop => {
+    const card = node('article')
+    const status = shop.suspended ? 'Vetrina sospesa' : shop.published ? 'Vetrina pubblicata' : 'Vetrina in bozza'
+    const open = button('Gestisci negozio', null)
+    open.onclick = action(open, async () => {
+      await selectStore(shop.id)
+      location.hash = 'store-settings'
+    })
+    card.append(node('h4', shop.name), node('p', status), open)
+    if (shop.published && !shop.suspended) {
+      const link = node('a', 'Apri catalogo')
+      link.href = catalogLink(shop.slug)
+      const actions = node('div')
+      actions.className = 'actions'
+      actions.append(open, link)
+      card.append(actions)
+    }
+    return card
+  }))
   await selectStore(id ?? stores[0]?.id)
 }
 
@@ -306,32 +393,44 @@ async function refresh() {
     }
   }
   const offset = orderPage * orderPageSize
-  const [products, variants, customers, orders, subscription] = await Promise.all([
+  const [products, variants, customers, orders, subscription, testSubscriptions] = await Promise.all([
     all('products'),
     all('variants'),
     all('customers'),
-    result(scope('orders', '*,order_items(*)').order('created_at', { ascending: false }).order('id').range(offset, offset + orderPageSize)),
-    result(scope('subscriptions', 'status').maybeSingle())
+    result(db.rpc('commerce_search_orders',{shop:id,status_term:$('order-filter').value,search_term:$('order-search').value,page_start:offset})),
+    result(scope('subscriptions', 'status').maybeSingle()),
+    result(scope('commerce_test_subscriptions', 'status').order('event_created', { ascending: false }).limit(1))
   ])
   if (id !== store?.id) return
-  const photos = await photoUrls([store.logo_path, store.cover_path, ...products.map(product => product.image_path)])
+  const photos = await photoUrls([store.logo_path,store.cover_path, ...products.flatMap(product => [product.image_path,...(product.gallery_paths||[])])])
   if (id !== store?.id) return
   displayedPhotos = photos
   if (!field(shopForm, 'cover').files.length) showCover(photos.get(store.cover_path))
-  if (!field(shopForm, 'logo').files.length) showLogo(photos.get(store.logo_path))
+  if (!field(shopForm,'logo').files.length) showLogo(photos.get(store.logo_path))
   previewStore()
-  model = { products, variants, customers, orders, subscription }
+  model = { products, variants, customers, orders, subscription, testStatus: testSubscriptions[0]?.status }
   render()
+  await loadDiscounts()
+  if(location.hash==='#shop-stats')loadStats().catch(()=>notice('Statistiche non disponibili.',true))
 }
 
+function localDate(date){const d=new Date(date);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function render() {
-  $('products').replaceChildren(...model.products.map(product => {
+  const query=$('product-search').value.toLowerCase(),filter=$('product-filter').value
+  $('products').replaceChildren(...model.products.filter(p=>[p.name,p.brand,p.sku,p.category].join(' ').toLowerCase().includes(query)&&(filter==='all'||filter==='archived'&&p.archived||filter==='published'&&p.published||filter==='draft'&&!p.published&&!p.archived)).map(product => {
     const card = node('article', '')
     const photo = image(displayedPhotos.get(product.image_path) || product.image_url, product.name)
     if (photo) card.append(photo)
-    card.append(node('h3', product.name), node('strong', money(product.price_minor)),
-      node('p', product.category), node('p', product.published ? 'Pubblicato' : 'Bozza'),
-      productEditor.controls(product))
+    const pick=Object.assign(document.createElement('input'),{type:'checkbox',checked:selectedProducts.has(product.id)})
+    pick.onchange=()=>pick.checked?selectedProducts.add(product.id):selectedProducts.delete(product.id)
+    const selection=node('label','Seleziona');selection.prepend(pick)
+    const controls=productEditor.controls(product)
+    const archive=button(product.archived?'Ripristina in bozza':'Archivia',null)
+    archive.onclick=action(archive,async()=>{await result(db.from('products').update({archived:!product.archived,published:false}).eq('id',product.id).eq('store_id',store.id));await refresh()},'Stato aggiornato.')
+    const copy=button('Duplica',null);copy.onclick=action(copy,async()=>{await result(db.rpc('commerce_duplicate_product',{shop:store.id,product:product.id}));await refresh()},'Prodotto duplicato in bozza.')
+    controls.append(copy,archive)
+    if(product.published){const share=button('Condividi',async()=>{const url=new URL(catalogLink(store.slug)+'#prodotto/'+product.id,location.href).href;try{if(navigator.share)await navigator.share({title:product.name,url});else{await navigator.clipboard.writeText(url);notice('Link copiato.')}}catch{notice(url)}});controls.append(share)}
+    card.append(selection,node('h3', product.name),node('strong',money(product.price_minor)),node('p',[product.brand,product.category,product.sku].filter(Boolean).join(' · ')),node('p',product.archived?'Archiviato':product.published?'Pubblicato':'Bozza'),node('p',product.cost_minor==null?'Costo non inserito':'Margine '+money(product.price_minor-product.cost_minor)),controls)
     return card
   }))
   const variantSelect = field($('variant-form'), 'product_id')
@@ -344,9 +443,9 @@ function render() {
     row.append(variantEditor.controls(item))
     return row
   }))
-  $('customers').replaceChildren(...model.customers.map(item => {
+  $('customers').replaceChildren(...model.customers.filter(c=>[c.name,c.email,c.phone].join(' ').toLowerCase().includes($('customer-search').value.toLowerCase())).map(item => {
     const row = node('li', item.name + ' · ' + item.email)
-    row.append(customerEditor.controls(item))
+    row.append(node('p',[item.phone,item.shipping_address].filter(Boolean).join(' · ')),node('p',item.notes||''),button('Storico ordini',()=>{$('order-search').value=item.email;orderPage=0;location.hash='shop-orders';refresh().catch(()=>notice('Impossibile caricare gli ordini.',true))}),customerEditor.controls(item))
     return row
   }))
   const buyer = field(orderForm, 'customer')
@@ -356,9 +455,14 @@ function render() {
   if (!$('order-lines').children.length) addLine()
   for (const row of $('order-lines').children) row.refresh()
   $('orders').replaceChildren(...model.orders.slice(0, orderPageSize).map(renderOrder))
+  renderMetrics()
   $('orders-back').hidden = orderPage === 0
   $('orders-next').hidden = model.orders.length <= orderPageSize
   const billingStatuses = { trialing: 'In prova', active: 'Attivo', past_due: 'Pagamento scaduto', canceled: 'Annullato' }
+  $('test-billing').hidden = !model.testStatus
+  $('test-billing').textContent = model.testStatus
+    ? 'Pro in sandbox · ' + (billingStatuses[model.testStatus] || 'In attesa o inattivo')
+    : ''
   $('billing').textContent = billingStatuses[model.subscription?.status] || 'Abbonamenti Stripe da configurare.'
 }
 
@@ -383,7 +487,7 @@ function addLine() {
   }
   row.refresh = () => {
     const previous = product.value
-    options(product, model.products, item => item.name)
+    options(product, model.products.filter(p=>!p.archived), item => item.name)
     if (model.products.some(item => item.id === previous)) product.value = previous
     refreshVariants()
   }
@@ -408,8 +512,17 @@ function renderOrder(order) {
     lines.append(node('li', [line.quantity + ' × ' + line.title, line.variant, money(line.price_minor)].filter(Boolean).join(' · ')))
   }
   card.append(lines)
+  const details=node('details','');details.append(node('summary','Pagamento, spedizione e lavorazione'))
+  const form=node('form','')
+  const fields=[['payment_state','Pagamento',[['unpaid','Non pagato'],['paid','Pagato'],['refunded','Rimborso registrato']]],['shipping_state','Spedizione',[['pending','Da spedire'],['shipped','Spedito'],['delivered','Consegnato']]],['payment_method','Metodo di pagamento'],['carrier','Corriere'],['tracking','Tracking'],['workflow_label','Stato personalizzato']]
+  for(const [key,label,opts] of fields){
+   const el=node(opts?'select':'input','');el.name=key;if(opts)for(const [value,text] of opts)el.append(new Option(text,value));else el.maxLength=key==='tracking'?200:key==='workflow_label'?80:100;el.value=order[key]||'';const wrapper=node('label',label);wrapper.append(el);form.append(wrapper)
+  }
+  const save=node('button','Salva dati ordine');save.type='submit';form.append(save)
+  submit(form,async data=>{await result(db.rpc('commerce_order_details',{shop:store.id,target_order:order.id,details:data}));await refresh()},'Dati ordine salvati. Nessun pagamento o rimborso viene eseguito automaticamente.')
+  details.append(form);card.append(details)
   for (const status of { new: ['confirmed', 'cancelled'], confirmed: ['completed', 'cancelled'] }[order.status] || []) {
-    const control = button({ confirmed: 'Conferma', completed: 'Completa', cancelled: 'Annulla ordine' }[status], null)
+    const control = button({ confirmed: 'Conferma', completed: 'Completa', cancelled: 'Annulla ordine' }[status], null, status === 'cancelled' ? 'danger' : 'secondary')
     control.onclick = action(control, async () => {
       if (status === 'cancelled' && !confirm('Annullare questo ordine?')) return
       await result(db.rpc('commerce_order_status', { shop: store.id, order_id: order.id, previous: order.status, next_status: status }))
@@ -421,6 +534,75 @@ function renderOrder(order) {
   return card
 }
 
+for(const id of ['product-search','product-filter','customer-search'])$(id).addEventListener('input',()=>render())
+let searchTimer
+function searchOrders(){orderPage=0;refresh().catch(()=>notice('Impossibile caricare gli ordini.',true))}
+$('order-filter').onchange=searchOrders
+$('order-search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchOrders,300)}
+$('new-product').onclick=()=>{productEditor.reset();productForm.hidden=false;$('product-cancel').hidden=false;productForm.scrollIntoView({block:'start'});field(productForm,'name').focus()}
+$('csv-import').onclick=action($('csv-import'),async()=>{
+ const file=$('csv-file').files[0];if(!file||file.size>1024*1024)throw {code:'P0001',message:'Scegli un CSV fino a 1 MB.'}
+ let rows;try{rows=parseProductsCsv(await file.text())}catch(e){throw {code:'P0001',message:e.message}}
+ await result(db.from('products').insert(rows.map(p=>({...p,store_id:store.id}))))
+ await refresh()
+},'Importazione CSV completata.')
+for(const [id,published] of [['bulk-publish',true],['bulk-draft',false]])$(id).onclick=action($(id),async()=>{
+ if(!selectedProducts.size)throw {code:'P0001',message:'Seleziona almeno un prodotto.'}
+ await result(db.from('products').update({published}).eq('store_id',store.id).eq('archived',false).in('id',[...selectedProducts]));selectedProducts.clear();await refresh()
+},'Prodotti aggiornati.')
+$('bulk-archive').onclick=action($('bulk-archive'),async()=>{
+ if(!selectedProducts.size)throw {code:'P0001',message:'Seleziona almeno un prodotto.'}
+ if(!confirm('Archiviare i prodotti selezionati?'))return
+ await result(db.from('products').update({published:false,archived:true}).eq('store_id',store.id).in('id',[...selectedProducts]));selectedProducts.clear();await refresh()
+},'Prodotti archiviati.')
+function metric(label,value,href){const card=node(href?'a':'div',label);if(href)card.href=href;card.append(node('strong',String(value)));return card}
+async function checkNewOrders(){
+ const id=store?.id;if(!id)return
+ const {count,error}=await db.from('orders').select('id',{count:'exact',head:true}).eq('store_id',id).eq('status','new')
+ if(error||store?.id!==id)return
+ const alert=$('new-order-alert')
+ alert.hidden=!count
+ alert.textContent=count?count+' ordini nuovi da gestire.':''
+}
+setInterval(()=>{if(db&&store&&!document.hidden)checkNewOrders().catch(()=>{})},30000)
+function renderMetrics(){checkNewOrders().catch(()=>{}); $('dashboard-metrics').replaceChildren(metric('Prodotti',model.products.length,'#shop-products'),metric('Clienti',model.customers.length,'#shop-customers'),metric('Ordini recenti',model.orders.length,'#shop-orders'),metric('Statistiche','Apri','#shop-stats')); }
+async function loadStats(){
+ if(!store)return
+ const id=store.id
+ const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-Number($('stats-period').value)+1)
+ const data=await result(db.rpc('commerce_store_stats',{shop:id,since_at:date.toISOString()}))
+ if(store?.id!==id)return
+ $('stats-metrics').replaceChildren(metric('Incassato registrato',money(data.revenue)),metric('Margine lordo noto',money(data.gross_profit)),metric('Ordini',data.orders),metric('Righe senza costo',data.unknown_cost_lines),metric('Sessioni catalogo stimate',data.visitors),metric('Nuovi clienti',data.new_customers))
+ $('stats-best').replaceChildren(...data.best_sellers.map(p=>node('p',p.title+' · '+p.quantity+' pezzi')),node('h3','Prodotti più visualizzati'),...data.most_viewed.map(p=>node('p',p.name+' · '+p.views+' visualizzazioni per sessione')))
+ $('stats-trend').replaceChildren(...data.trend.map(p=>node('p',new Date(p.day).toLocaleDateString('it-IT')+' · '+p.orders+' ordini · '+money(p.revenue))))
+}
+$('stats-period').onchange=()=>loadStats().catch(()=>notice('Statistiche non disponibili.',true))
+window.addEventListener('hashchange',()=>{if(location.hash==='#shop-stats')loadStats().catch(()=>notice('Statistiche non disponibili.',true))})
+submit($('business-form'),async data=>{
+ const row={...data,favorites_enabled:data.favorites_enabled==='on',orders_enabled:data.orders_enabled==='on'}
+ await result(db.from('stores').update(row).eq('id',store.id).select('id').single());Object.assign(store,row)
+},'Impostazioni salvate.')
+async function loadDiscounts(){
+ const id=store?.id;if(!id)return
+ const rows=await result(db.from('commerce_discounts').select().eq('store_id',id).order('code'))
+ if(store?.id!==id)return
+ $('discount-list').replaceChildren(...rows.map(d=>{
+  const row=node('article','');row.append(node('strong',d.code+' · '+(d.kind==='percent'?d.amount+'%':money(d.amount))),node('p',new Date(d.expires_at).toLocaleString('it-IT')+' · '+(d.active?'Attivo':'Disattivato')))
+  const toggle=button(d.active?'Disattiva':'Riattiva',null);toggle.onclick=action(toggle,async()=>{await result(db.from('commerce_discounts').update({active:!d.active}).eq('id',d.id).eq('store_id',id));await loadDiscounts()})
+  row.append(toggle);return row
+ }))
+}
+submit($('discount-form'),async data=>{
+ const amount=data.kind==='percent'?Number(data.amount):cents(data.amount)
+ if(!Number.isInteger(amount)||amount<=0||(data.kind==='percent'&&amount>100)||new Date(data.expires_at)<=new Date())throw {code:'P0001',message:'Controlla valore e scadenza dello sconto.'}
+ await result(db.from('commerce_discounts').insert({store_id:store.id,code:data.code.toUpperCase(),kind:data.kind,amount,expires_at:new Date(data.expires_at).toISOString()}));$('discount-form').reset();await loadDiscounts()
+},'Codice sconto creato.')
+$('export-shop').onclick=action($('export-shop'),async()=>{
+ const id=store.id
+ const rows=await result(db.rpc('commerce_export_shop',{shop:id}))
+ const url=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}))
+ Object.assign(document.createElement('a'),{href:url,download:'negozio-'+id+'.json'}).click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+})
 $('add-line').onclick = addLine
 for (const [id, delta] of [['orders-back', -1], ['orders-next', 1]]) {
   const control = $(id)
@@ -435,15 +617,42 @@ for (const [id, delta] of [['orders-back', -1], ['orders-next', 1]]) {
   })
 }
 $('shops').onchange = action($('shops'), () => selectStore($('shops').value))
+$('account-new-shop').onclick = () => $('new-shop').click()
 $('new-shop').onclick = action($('new-shop'), () => {
+  if (!canCreate) return notice('Puoi creare un solo negozio.',true)
   location.hash = 'store-settings'
   return selectStore('')
 })
 
+const deleteDialog=$('delete-dialog')
+let deleteTarget=null
+$('delete-shop').onclick=()=>{
+  if (!store) return
+  deleteTarget={id:store.id,name:store.name}
+  $('delete-name').textContent=store.name
+  $('delete-confirmation').value=''
+  $('delete-submit').disabled=true
+  deleteDialog.showModal()
+}
+$('delete-cancel').onclick=()=>deleteDialog.close()
+$('delete-confirmation').oninput=()=>{$('delete-submit').disabled=$('delete-confirmation').value!==deleteTarget?.name}
+$('delete-confirm-form').onsubmit=async event=>{
+ event.preventDefault()
+ const target=deleteTarget
+ const confirmation=$('delete-confirmation').value
+ if(!target || confirmation!==target.name || $('delete-submit').disabled) return
+ deleteDialog.close()
+ await action($('delete-shop'),async()=>{
+   await result(db.rpc('commerce_delete_store',{shop:target.id,confirmation}))
+   await loadStores()
+   location.hash=stores.length?'my-account':'store-settings'
+ },'Negozio eliminato. Il tuo account rimane attivo.')()
+}
 submit(shopForm, async data => {
+  if (!store && !canCreate) throw {code:'P0001',message:'Puoi creare un solo negozio.'}
   if (!store && wizardStep !== 4) return
   if (!data.name.trim()) throw {code:'23514'}
-  const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, secondary_color: data.secondary_color, shop_type: data.shop_type, categories: [...new Set(data.categories.split(',').map(x => x.trim()).filter(Boolean))].slice(0,20), published: data.published === 'on' }
+  const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, secondary_color: data.secondary_color, shop_type: data.shop_type, categories: [...new Set(data.categories.split(',').map(x => x.trim()).filter(Boolean))].slice(0,20), published: !!store && !store.suspended && data.published === 'on' }
   if (data.logo.size) row.logo_path = await uploadPhoto(data.logo)
   if (data.cover.size) row.cover_path = await uploadPhoto(data.cover)
   const creatingAuto = !store && !manualSlug
@@ -462,7 +671,7 @@ submit(shopForm, async data => {
   }
   const creating = !store
   await loadStores(saved.id)
-  if (creating) location.hash = 'shop-products'
+  if (creating) location.hash = 'my-account'
 }, 'Negozio salvato.')
 
 submit(orderForm, async data => {
@@ -482,52 +691,36 @@ submit(orderForm, async data => {
   await refresh()
 }, 'Ordine registrato.')
 
-async function adminOverview() {
-  const overview = await result(db.rpc('commerce_admin_overview'))
-  const rows = overview.stores
-  $('admin-metrics').replaceChildren(...[['Commercianti',overview.accounts,'#admin-stores'],['Negozi',rows.length,'#admin-stores'],['Ordini',rows.reduce((n,r)=>n+r.orders,0),'#admin-stores'],['Abbonamenti attivi',rows.filter(r=>r.subscription==='active').length,'#admin-billing']].map(([label,count,href])=>Object.assign(node('a',label + ' · ' + count),{href})))
-  const render = () => {
-    const query = $('admin-search').value.toLowerCase()
-    $('admin-list').replaceChildren(...rows.filter(r=>(r.name+' '+r.email).toLowerCase().includes(query)).map(r=>{
-      const card=node('article','')
-      card.append(node('h3',r.name),node('p',r.email),node('p',r.products+' prodotti · '+r.orders+' ordini'))
-      if(r.published) card.append(Object.assign(node('a','Apri catalogo'),{href:catalogLink(r.slug)}))
-      return card
-    }))
-  }
-  $('admin-search').oninput=render
-  render()
-  $('admin-subscriptions').replaceChildren(...rows.map(r=>node('article',r.name+' · '+r.subscription)))
-}
-$('admin-refresh').onclick = async () => { try { await adminOverview() } catch { notice('Impossibile aggiornare il pannello.',true) } }
-$('admin-logout').onclick = async () => { await result(db.auth.signOut()); await showSession(null) }
-let sessionVersion=0
 async function showSession(session) {
-  const version=++sessionVersion
-  $('super-dashboard').hidden = true
-  $('reset').hidden = !recovery
-  $('auth').hidden = !!session || recovery
-  $('dashboard').hidden = true
-  if (session && !recovery) {
-    const isAdmin = await result(db.rpc('commerce_is_super_admin'))
-    if (version !== sessionVersion) return
-    if (isAdmin === true) {
-      $('super-dashboard').hidden = false
-      if (!location.hash.startsWith('#admin-')) location.hash='admin-overview'
-      await adminOverview()
-    } else {
-      await loadStores()
-      if (version !== sessionVersion) return
-      $('dashboard').hidden = false
-      if (store && !location.hash.startsWith('#shop-') && location.hash !== '#store-settings') location.hash='shop-products'
+  $('platform-admin').hidden = true
+  if (session && !recovery && !adminLogin && location.hash !== '#register') {
+    const { error } = await db.rpc('commerce_admin_overview')
+    if (!error) {
+      if (new URLSearchParams(location.search).get('area') !== 'negozi') {
+        location.replace('./super-admin.html')
+        return
+      }
+      $('platform-admin').hidden = false
+    } else if (error.code !== '42501') {
+      notice('Verifica amministrazione non disponibile. Puoi usare il tuo gestionale.', true)
     }
   }
+  $('reset').hidden = !recovery
+  $('auth').hidden = !!session || recovery
+  $('dashboard').hidden = !session || recovery
+  if (session && !recovery && adminLogin) {
+    location.replace('./super-admin.html')
+    return
+  }
+  editFields($('merchant-profile'), session?.user?.user_metadata || {})
+  $('account-email').textContent = session?.user?.email || ''
+  if (session && !recovery) await loadStores()
   else if (!session) {
     stores = []
     store = null
     pendingOrder = null
     $('management').hidden = true
-    for (const id of ['products', 'variants', 'customers', 'orders', 'order-lines', 'shops']) $(id).replaceChildren()
+    for (const id of ['products', 'variants', 'customers', 'orders', 'order-lines', 'shops', 'account-stores']) $(id).replaceChildren()
   }
 }
 
@@ -540,8 +733,19 @@ if (!db) {
     $('login').reset()
     await showSession(auth.session)
   })
+  const profileValues = data => ({
+    merchant_label: data.merchant_label.trim(), first_name: data.first_name.trim(), last_name: data.last_name.trim(), merchant_phone: data.merchant_phone.trim()
+  })
+  submit($('merchant-profile'), async data => {
+    await result(db.auth.updateUser({ data: profileValues(data) }))
+  }, 'Profilo salvato.')
   submit($('register'), async data => {
-    const registration = await result(db.auth.signUp({ ...data, options: { emailRedirectTo: redirect } }))
+    const metadata = { merchant_label: data.merchant_label.trim(), merchant_phone: data.merchant_phone.trim() }
+    if (!metadata.merchant_label || !metadata.merchant_phone) {
+      notice('Inserisci il nome del negoziante o del negozio e il telefono.', true)
+      return
+    }
+    const registration = await result(db.auth.signUp({ email: data.email, password: data.password, options: { emailRedirectTo: redirect, data: metadata } }))
     $('register').reset()
     if (registration.session) await showSession(registration.session)
     else notice('Controlla la posta per confermare il tuo indirizzo email.')
@@ -567,10 +771,11 @@ if (!db) {
   })
   db.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') recovery = true
-    if (['INITIAL_SESSION', 'PASSWORD_RECOVERY', 'SIGNED_OUT', 'USER_UPDATED'].includes(event)) {
+    if (['INITIAL_SESSION', 'PASSWORD_RECOVERY', 'SIGNED_OUT'].includes(event)) {
       setTimeout(async () => {
         try {
           await showSession(session)
+          if (!session && !recovery && location.hash === '#recover') field($('login'), 'email').focus()
           if (event !== 'INITIAL_SESSION' || recovery) return
           if (authCallback.error === 'otp_expired') {
             notice('Questo link è scaduto o è già stato usato. Inserisci l’email e scegli “Recupera password” per riceverne uno nuovo.', true)
@@ -586,3 +791,5 @@ if (!db) {
     }
   })
 }
+
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload() })

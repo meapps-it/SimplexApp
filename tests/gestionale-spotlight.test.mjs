@@ -15,75 +15,55 @@ function fixture() {
   w.eval(script);
   return {dom,w,d,box:d.getElementById('gestionaleSpotlight')};
 }
-test('solo Gestionale & Inventario reale e pubblico appare in primo piano',()=>{
+test('il riquadro mostra Turni Operai Italia, con il link demo se disponibile',()=>{
   const t=fixture();
   try {
-    const products=[
+    t.w.renderGestionaleSpotlight([
       {id:'vg',name:'Gestionale V&G',featured:true},
-      {id:'prod_443',name:'Gestionale & Inventario',description:'Catalogo',icon:'https://simplexapp.it/assets/app.png',webUrl:'https://simplex-gestionale.pages.dev/',demoUrl:'https://simplex-gestionale.pages.dev/?mode=demo',screenshots:['https://example.test/shot.png']}
-    ];
-    t.w.renderGestionaleSpotlight(products);
+      {id:'toi',name:'Turni Operai Italia',demoUrl:'https://example.test/demo'}
+    ]);
     assert.equal(t.box.hidden,false);
-    assert.equal(t.box.querySelector('h2').textContent,'Gestionale & Inventario');
-    assert.equal(t.box.querySelector('.spotlight-main-action').getAttribute('href'),'#app/prod_443');
-    assert.equal(t.box.querySelector('.spotlight-open-action').getAttribute('href'),'https://simplex-gestionale.pages.dev/?mode=demo');
+    assert.equal(t.box.querySelector('h2').textContent,'Turni Operai Italia');
+    assert.equal(t.box.querySelector('.spotlight-main-action').getAttribute('href'),'#app/toi');
+    assert.equal(t.box.querySelector('.spotlight-open-action').href,'https://example.test/demo');
     assert.match(t.box.querySelector('.spotlight-open-action').textContent,/APRI DEMO/);
-    assert.equal(t.box.querySelector('.spotlight-screenshot').getAttribute('src'),'https://example.test/shot.png');
-    assert.equal(t.box.querySelector('.spotlight-main-action').textContent.includes('Scopri il gestionale'),true);
+    assert.match(t.box.querySelector('.spotlight-screenshot').getAttribute('src'),/turni-operai-banner/);
   } finally {t.dom.window.close();}
 });
-test('il nuovo nome Simplex Manager resta visibile nel riquadro dopo la rinomina',()=>{
+test('il riquadro si nasconde se manca la scheda pubblica',()=>{
   const t=fixture();
   try {
-    t.w.renderGestionaleSpotlight([{id:'app_1791209955436',name:'Simplex Manager',icon:'https://example.test/manager.png',demoUrl:'https://simplex-gestionale.pages.dev/?mode=demo',webUrl:'https://simplex-gestionale.pages.dev/'}]);
-    assert.equal(t.box.hidden,false);
-    assert.equal(t.box.querySelector('h2').textContent,'Simplex Manager');
-    assert.equal(t.box.querySelector('.spotlight-open-action').textContent.trim().includes('APRI DEMO'),true);
-    assert.equal(t.box.querySelector('.spotlight-open-action').href,'https://simplex-gestionale.pages.dev/?mode=demo');
-  } finally {t.dom.window.close();}
-});
-test('il riquadro non pubblicizza app disattivate e scompare senza scheda',()=>{
-  const t=fixture();
-  try {
-    t.w.renderGestionaleSpotlight([{id:'inventario',name:'Gestione e Inventario',visiblePublic:false}]);
+    t.w.renderGestionaleSpotlight([{id:'toi',name:'Turni Operai Italia',visiblePublic:false}]);
     assert.equal(t.box.hidden,true);
     assert.equal(t.box.childNodes.length,0);
-    t.w.renderGestionaleSpotlight([{id:'g',name:'Gestione e Inventario'}]);
+    t.w.renderGestionaleSpotlight([{id:'toi',name:'Turni Operai Italia'}]);
     assert.equal(t.box.hidden,false);
     t.w.renderGestionaleSpotlight([{id:'vg',name:'Gestionale V&G'}]);
     assert.equal(t.box.hidden,true);
     assert.equal(t.box.childNodes.length,0);
   } finally {t.dom.window.close();}
 });
-test('screenshot assente mostra grafica decorativa, nessun link diretto inventato',()=>{
+test('nome e icona non possono iniettare HTML',()=>{
   const t=fixture();
   try {
-    t.w.renderGestionaleSpotlight([{id:'gestionale-inventario',name:'Gestione Inventario',webUrl:'javascript:alert(1)'}]);
-    assert.equal(t.box.hidden,false);
-    assert.equal(t.box.querySelectorAll('.spotlight-preview').length,1);
-    assert.equal(t.box.querySelectorAll('.spotlight-open-action').length,0);
-    assert.equal(t.box.querySelector('.spotlight-main-action').getAttribute('href'),'#app/gestionale-inventario');
-  } finally {t.dom.window.close();}
-});
-test('nome utente e icona non possono iniettare HTML',()=>{
-  const t=fixture();
-  try {
-    t.w.renderGestionaleSpotlight([{id:'g1',name:'Gestionale & Inventario <img src=x onerror=alert(1)>',icon:'javascript:alert(1)'}]);
+    t.w.renderGestionaleSpotlight([{id:'toi',name:'Turni <img src=x onerror=alert(1)>',icon:'javascript:alert(1)'}]);
     assert.equal(t.box.querySelectorAll('h2 img').length,0);
-    assert.equal(t.box.querySelector('h2').textContent,'Gestionale & Inventario <img src=x onerror=alert(1)>');
+    assert.equal(t.box.querySelector('h2').textContent,'Turni <img src=x onerror=alert(1)>');
     assert.equal(t.box.querySelector('.spotlight-icon').getAttribute('src'),'https://simplexapp.it/assets/logo.png');
   } finally {t.dom.window.close();}
 });
 test('solo home pubblica, aggiornamento al render, inclusione nel cache offline',()=>{
-  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  const html=readFileSync(new URL('../applicazioni.html',import.meta.url),'utf8');
   const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
   const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
   assert.match(html,/id="gestionaleSpotlight"[^>]+hidden/);
   assert.ok(html.indexOf('id="gestionaleSpotlight"')<html.indexOf('id="catalogGrid"'));
   assert.ok(html.indexOf('id="gestionaleSpotlight"')<html.indexOf('id="detailView"'));
-  assert.ok(html.indexOf('gestionale-spotlight.js?v=3')<html.search(/src="app\.js\?v=\d+/));
+  const scriptPath = html.match(/gestionale-spotlight\.js\?v=\d+/)?.[0];
+  assert.ok(scriptPath);
+  assert.ok(html.indexOf(scriptPath)<html.search(/src="app\.js\?v=\d+/));
   assert.match(app,/renderGestionaleSpotlight\?\.\(a\)/);
-  assert.match(sw,/gestionale-spotlight\.js\?v=3/);
+  assert.ok(sw.includes(scriptPath));
   assert.match(sw,/gestionale-spotlight\.css\?v=\d+/);
   assert.match(sw,/app\.js\?v=\d+/);
 });

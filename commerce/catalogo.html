@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Catalogo · SimplexApp</title>
+  <script type="module" crossorigin src="./assets/catalogo-oPULEkRB.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/commerce-lnRwN4WM.js">
+  <link rel="modulepreload" crossorigin href="./assets/photos-C9e66gUM.js">
+  <link rel="stylesheet" crossorigin href="./assets/catalogo-2YmEAhOM.css">
+  <link rel="stylesheet" crossorigin href="./assets/commerce-DIe-y0dg.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./assets/simplexapp-favicon-sa.svg">
+</head>
+<body class="storefront">
+  <header class="shop-header"><img id="shop-logo" alt="" hidden><strong id="header-name">Catalogo</strong><button id="basket-link" class="secondary">Carrello (0)</button></header>
+  <main>
+    <output id="notice" role="status" aria-live="polite">Caricamento catalogo…</output>
+    <section id="public-shop" hidden>
+      <img id="shop-cover" class="cover-photo" alt="" hidden>
+      <h1 id="shop-name"></h1>
+      <p id="shop-description"></p>
+      <div id="public-banner" class="public-banner" hidden></div><div id="browse"><div class="catalog-tools"><label>Ricerca prodotti<input id="query" type="search" placeholder="Cerca nome o categoria" maxlength="120"></label><button type="button" class="secondary" id="favorite-filter" hidden>♡ Preferiti</button><div id="categories" class="pills" aria-label="Categorie"></div><div class="catalog-summary"><span id="product-count"></span><select id="sort" aria-label="Ordina"><option value="name">Consigliati</option><option value="asc">Prezzo crescente</option><option value="desc">Prezzo decrescente</option></select></div></div>
+      <div id="catalog" class="grid"></div></div><div id="product-detail" hidden></div>
+      <section id="basket" hidden>
+        <h2>Carrello</h2>
+        <div id="basket-items"></div>
+        <p id="basket-total"></p>
+        <form id="buyer-auth" hidden>
+          <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <button>Invia link di accesso</button>
+        </form>
+        <form id="checkout" hidden>
+          <label>Nome e cognome <input name="name" autocomplete="name" maxlength="120" required></label>
+          <label>Codice sconto (facoltativo)<input name="coupon" maxlength="40" autocomplete="off"></label><p>Il codice viene verificato dal server al momento dell’ordine. Il totale sopra è prima dello sconto.</p><p>Il negozio riceverà il tuo ordine e potrà contattarti via email. Il pagamento si concorda con il negozio.</p>
+          <button>Invia ordine</button>
+        </form>
+      </section>
+    <div id="public-info"></div></section>
+  </main>
+</body>
+</html>

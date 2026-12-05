@@ -27,6 +27,7 @@
   .panel-nav { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 10px; }
   .panel-nav strong { width: 100%; margin-bottom: 0; }
 }
+
 fieldset {border:1px solid #d7e0ef;border-radius:12px;padding:16px;margin:0;min-width:0}
 legend {font-weight:700;padding:0 8px}
 .swatches {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
@@ -94,3 +95,40 @@ legend {font-weight:700;padding:0 8px}
 @media(max-width:400px){#shop-form .swatches{gap:5px;grid-template-columns:repeat(6,minmax(0,1fr))}.store-preview{padding:9px}}
 .preview-jump{display:none}
 @media(max-width:1050px){.preview-jump{display:block;width:100%;margin-top:6px}.store-preview{scroll-margin-top:12px}}
+
+.panel-page #shop-form .swatches button{min-height:32px;box-shadow:0 0 0 1px #aeb9c6;border:2px solid white;padding:0}.panel-page #shop-form .swatches button[aria-pressed=true]{box-shadow:0 0 0 3px #172644}
+
+/* Native radio controls fill the entire colour tile, including on touch browsers. */
+#shop-form .swatches{grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:8px}
+#shop-form .color-swatch{position:relative;display:grid;place-items:center;min-width:0;min-height:44px;aspect-ratio:1;background:var(--swatch-color);color:var(--swatch-ink);border:2px solid white;box-shadow:0 0 0 1px #9aa9bc;border-radius:8px;cursor:pointer;touch-action:manipulation}
+#shop-form .color-swatch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#shop-form .color-swatch span{visibility:hidden;font-size:1.3rem;font-weight:800;pointer-events:none}
+#shop-form .color-swatch.selected{box-shadow:0 0 0 3px #172644}
+#shop-form .color-swatch.selected span{visibility:visible}
+#shop-form .color-swatch:focus-within{outline:3px solid #175dc1;outline-offset:3px}
+
+.delete-shop-zone{border:1px solid #e7b8bd;border-radius:12px;padding:16px;margin-top:24px;background:#fff7f7}.delete-shop-zone h3{color:#94283b}#delete-dialog{width:min(480px,calc(100% - 28px));border:1px solid #e7b8bd;border-radius:16px;padding:20px;color:#172f49}#delete-dialog::backdrop{background:#14243c99}#delete-dialog input{margin-top:8px}#delete-dialog p{margin:6px 0 16px}/* Commerce workspace: readable panels and navigation at every viewport. */
+.panel-page{background:#f4f6fa;color:#19263a}
+.panel-page .panel-nav{border-radius:16px;padding:14px;background:#17243b}
+.panel-page .panel-nav a{padding:12px 14px;min-height:44px;display:flex;align-items:center}
+.panel-page .panel-content section{box-shadow:0 4px 18px #17243b08;border-radius:16px}
+.panel-page .panel-toolbar{padding:12px}
+.section-heading,.list-toolbar{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.list-toolbar label{flex:1;min-width:min(100%,150px)}
+.section-heading small{color:#617189;text-transform:uppercase;letter-spacing:.08em;font-size:.75rem}
+.overview-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:10px;margin:14px 0}
+.overview-metrics a,.overview-metrics div,.soft-panel{display:block;background:#f1f5fb;border:1px solid #dce5f2;border-radius:12px;padding:12px;color:#17243b;text-decoration:none}
+.overview-metrics strong{display:block;font-size:1.35rem;margin-top:4px}
+.gallery-editor{display:flex;gap:8px;flex-wrap:wrap}
+.gallery-editor article{width:min(145px,45%);padding:6px;margin:0}
+.gallery-editor img{width:100%;height:90px;object-fit:cover}
+.gallery-editor button{font-size:.75rem;padding:4px;min-height:35px}
+#products article{display:flex;flex-direction:column;gap:6px;padding:12px;margin:0}
+#products article img{aspect-ratio:1;height:auto;object-fit:cover}
+#products article .actions{margin-top:auto}
+#shop-orders article,#shop-customers li{border:1px solid #dce5f2;border-radius:12px;padding:12px;margin:10px 0;list-style:none}
+#shop-customers ul{padding:0}
+#product-form{background:#f9fbff;border:1px solid #dce5f2;border-radius:12px;padding:14px}
+#product-form label,#business-form label{font-weight:600}
+#product-form input,#product-form textarea,#business-form input,#business-form textarea{font-weight:400}
+@media(max-width:760px){.panel-page>main{width:calc(100% - 20px)}.panel-page .panel-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.panel-nav strong{grid-column:1/-1}.panel-page .panel-nav a{font-size:.85rem;padding:8px;min-height:40px}.panel-content section{padding:12px}.list-toolbar{align-items:stretch}.panel-page .panel-toolbar label{width:100%}#products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#products article{padding:8px}#products article .actions button{width:100%}#products article h3{font-size:1rem}}

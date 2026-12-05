@@ -38,3 +38,6 @@ body.storefront {background:#f5f4f0;color:#20252a;--secondary:#24344b}
 .order-bar label {width:84px;font-size:.85rem}
 .order-cta {flex:1;background:var(--accent);color:white;font-weight:bold;min-height:48px}
 @media(min-width:760px){#catalog{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+.public-banner{padding:12px;text-align:center;background:var(--secondary);color:white;font-weight:700;border-radius:12px;margin:12px 0}#public-info{display:grid;gap:10px;margin-top:20px}#public-info details{background:white;border:1px solid #dddcd5;padding:12px;border-radius:10px}#public-info p{white-space:pre-wrap}#favorite-filter[aria-pressed=true]{background:var(--secondary);color:white}
+
+.pills button[aria-pressed=true],#favorite-filter[aria-pressed=true],.public-banner{color:var(--secondary-ink,#fff)}.order-cta{color:var(--accent-ink,#fff)}

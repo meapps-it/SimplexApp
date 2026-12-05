@@ -16,8 +16,9 @@ export async function uploadPhoto(file) {
 export async function photoUrls(paths) {
   const unique = [...new Set(paths.filter(Boolean))]
   if (!unique.length) return new Map()
-  const { data } = await db.storage.from('commerce-images').createSignedUrls(unique, 300)
-  return new Map((data || []).filter(file => file.signedUrl).map(file => [file.path, file.signedUrl]))
+  const urls=new Map()
+  for(let i=0;i<unique.length;i+=100){const {data}=await db.storage.from('commerce-images').createSignedUrls(unique.slice(i,i+100),300);for(const file of data||[])if(file.signedUrl)urls.set(file.path,file.signedUrl)}
+  return urls
 }
 
 export function previewPhoto(input, preview) {
