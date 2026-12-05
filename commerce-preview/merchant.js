@@ -96,6 +96,7 @@ const adminLogin = location.hash === '#super-admin'
 if (location.hash === '#register') $('registration').open = true
 const statuses = { new: 'Nuovo', confirmed: 'Confermato', completed: 'Completato', cancelled: 'Annullato' }
 let stores = []
+let canCreate = false
 let store = null
 let model = { products: [], variants: [], customers: [], orders: [], subscription: null }
 let pendingOrder = null
@@ -135,7 +136,7 @@ function action(control, work, success = '') {
       control.disabled = false
       $('management').inert = false
       $('shops').disabled = false
-      $('new-shop').disabled = false
+      $('new-shop').disabled = !canCreate
       $('logout').disabled = false
       $('shop-form').inert = false
     }
@@ -288,6 +289,7 @@ async function selectStore(id) {
   $('management').hidden = true
   $('catalog-link').hidden = !store?.published
   resetForms()
+  $('delete-shop-zone').hidden = !store
   $('store-settings-title').textContent = store ? 'Impostazioni vetrina' : 'Crea il tuo negozio'
   for (const link of document.querySelectorAll('[data-management-link]')) link.hidden = !store
   $('dashboard').dispatchEvent(new Event('panel-availability'))
@@ -308,7 +310,25 @@ async function selectStore(id) {
 
 async function loadStores(id) {
   stores = await result(db.from('stores').select().order('name'))
+  canCreate = await result(db.rpc('commerce_can_create_store'))
   options($('shops'), stores, row => row.name, 'Nuovo negozio')
+  if(!canCreate) $('shops').querySelector('option[value=""]').remove()
+  $('new-shop').hidden = !canCreate
+  $('new-shop').disabled = !canCreate
+  $('account-new-shop').hidden = !canCreate
+  const archived=await result(db.rpc('commerce_archived_stores'))
+  $('archived-stores').hidden=!archived.length
+  $('archive-list').replaceChildren(...archived.map(item=>{
+    const card=node('article','')
+    card.append(node('strong',item.name),node('p','Eliminato il '+new Date(item.archived_at).toLocaleDateString('it-IT')))
+    card.append(button('Scarica archivio ordini',()=>action(card.querySelector('button'),async()=>{
+      const data=await result(db.rpc('commerce_archive_export',{shop:item.id}))
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+      const link=Object.assign(document.createElement('a'),{href:url,download:'archivio-'+item.id+'.json'})
+      link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    })()))
+    return card
+  }))
   $('account-empty').hidden = stores.length > 0
   $('account-stores').replaceChildren(...stores.map(shop => {
     const card = node('article')
@@ -481,11 +501,37 @@ for (const [id, delta] of [['orders-back', -1], ['orders-next', 1]]) {
 $('shops').onchange = action($('shops'), () => selectStore($('shops').value))
 $('account-new-shop').onclick = () => $('new-shop').click()
 $('new-shop').onclick = action($('new-shop'), () => {
+  if (!canCreate) return notice('Puoi creare un solo negozio.',true)
   location.hash = 'store-settings'
   return selectStore('')
 })
 
+const deleteDialog=$('delete-dialog')
+let deleteTarget=null
+$('delete-shop').onclick=()=>{
+  if (!store) return
+  deleteTarget={id:store.id,name:store.name}
+  $('delete-name').textContent=store.name
+  $('delete-confirmation').value=''
+  $('delete-submit').disabled=true
+  deleteDialog.showModal()
+}
+$('delete-cancel').onclick=()=>deleteDialog.close()
+$('delete-confirmation').oninput=()=>{$('delete-submit').disabled=$('delete-confirmation').value!==deleteTarget?.name}
+$('delete-confirm-form').onsubmit=async event=>{
+ event.preventDefault()
+ const target=deleteTarget
+ const confirmation=$('delete-confirmation').value
+ if(!target || confirmation!==target.name || $('delete-submit').disabled) return
+ deleteDialog.close()
+ await action($('delete-shop'),async()=>{
+   await result(db.rpc('commerce_delete_store',{shop:target.id,confirmation}))
+   await loadStores()
+   location.hash=stores.length?'my-account':'store-settings'
+ },'Negozio eliminato. Il tuo account rimane attivo.')()
+}
 submit(shopForm, async data => {
+  if (!store && !canCreate) throw {code:'P0001',message:'Puoi creare un solo negozio.'}
   if (!store && wizardStep !== 4) return
   if (!data.name.trim()) throw {code:'23514'}
   const row = { name: data.name.trim(), description: data.description.trim(), slug: data.slug, accent: data.accent, secondary_color: data.secondary_color, shop_type: data.shop_type, categories: [...new Set(data.categories.split(',').map(x => x.trim()).filter(Boolean))].slice(0,20), published: !!store && !store.suspended && data.published === 'on' }

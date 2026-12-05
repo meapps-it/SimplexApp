@@ -106,3 +106,5 @@ legend {font-weight:700;padding:0 8px}
 #shop-form .color-swatch.selected{box-shadow:0 0 0 3px #172644}
 #shop-form .color-swatch.selected span{visibility:visible}
 #shop-form .color-swatch:focus-within{outline:3px solid #175dc1;outline-offset:3px}
+
+.delete-shop-zone{border:1px solid #e7b8bd;border-radius:12px;padding:16px;margin-top:24px;background:#fff7f7}.delete-shop-zone h3{color:#94283b}#delete-dialog{width:min(480px,calc(100% - 28px));border:1px solid #e7b8bd;border-radius:16px;padding:20px;color:#172f49}#delete-dialog::backdrop{background:#14243c99}#delete-dialog input{margin-top:8px}#delete-dialog p{margin:6px 0 16px}

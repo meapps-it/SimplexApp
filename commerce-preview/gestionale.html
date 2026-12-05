@@ -83,7 +83,7 @@
         </details>
         <h3>I miei negozi</h3>
         <p id="account-empty" hidden>Non hai ancora un negozio. Creane uno per preparare il tuo catalogo.</p>
-        <div id="account-stores" class="grid"></div>
+        <div id="account-stores" class="grid"></div><div id="archived-stores" hidden><h3>Archivio negozi eliminati</h3><div id="archive-list"></div></div>
         <div class="actions">
           <button type="button" class="secondary" id="account-new-shop">Crea un negozio</button>
           <a data-management-link hidden href="#shop-products">Prodotti</a>
@@ -135,6 +135,7 @@
         </aside>
         </div>
         <a id="catalog-link" hidden>Apri catalogo pubblico</a>
+        <div id="delete-shop-zone" class="delete-shop-zone" hidden><h3>Elimina negozio</h3><p>Il catalogo sarà ritirato e il negozio archiviato. L’account rimane attivo. Gli ordini, i dati associati e le immagini non verranno cancellati definitivamente.</p><button type="button" class="danger" id="delete-shop">Elimina negozio</button></div>
       </section>
       <div id="management" hidden>
         <section id="shop-products">
@@ -205,5 +206,5 @@
       </div>
     </div>
   </main>
-</body>
+<dialog id="delete-dialog" aria-labelledby="delete-title"><form method="dialog" id="delete-confirm-form"><h2 id="delete-title">Elimina negozio</h2><p>Il catalogo sarà ritirato e i dati archiviati senza eliminare l’account. Completa gli ordini e disattiva eventuali abbonamenti prima di procedere.</p><label>Digita esattamente <strong id="delete-name"></strong><input id="delete-confirmation" autocomplete="off" required></label><div class="actions"><button type="button" class="secondary" id="delete-cancel">Annulla</button><button class="danger" id="delete-submit" disabled>Elimina negozio</button></div></form></dialog></body>
 </html>
