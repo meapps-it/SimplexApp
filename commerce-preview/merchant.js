@@ -512,6 +512,8 @@ function renderOrder(order) {
     lines.append(node('li', [line.quantity + ' × ' + line.title, line.variant, money(line.price_minor)].filter(Boolean).join(' · ')))
   }
   card.append(lines)
+  if(order.contact_phone)card.append(node('p','Telefono: '+order.contact_phone))
+  if(order.delivery_method)card.append(node('p',order.delivery_method==='shipping'?'Spedizione: '+order.delivery_address:'Ritiro in negozio'))
   const details=node('details','');details.append(node('summary','Pagamento, spedizione e lavorazione'))
   const form=node('form','')
   const fields=[['payment_state','Pagamento',[['unpaid','Non pagato'],['paid','Pagato'],['refunded','Rimborso registrato']]],['shipping_state','Spedizione',[['pending','Da spedire'],['shipped','Spedito'],['delivered','Consegnato']]],['payment_method','Metodo di pagamento'],['carrier','Corriere'],['tracking','Tracking'],['workflow_label','Stato personalizzato']]

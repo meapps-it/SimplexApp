@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Catalogo · SimplexApp</title>
-  <script type="module" crossorigin src="./assets/catalogo-oPULEkRB.js"></script>
+  <script type="module" crossorigin src="./assets/catalogo-CTpqtUQ-.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/commerce-lnRwN4WM.js">
   <link rel="modulepreload" crossorigin href="./assets/photos-C9e66gUM.js">
-  <link rel="stylesheet" crossorigin href="./assets/catalogo-2YmEAhOM.css">
+  <link rel="stylesheet" crossorigin href="./assets/catalogo-D80xwfWq.css">
   <link rel="stylesheet" crossorigin href="./assets/commerce-DIe-y0dg.css">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/simplexapp-favicon-sa.svg">
 </head>
@@ -23,20 +23,36 @@
       <p id="shop-description"></p>
       <div id="public-banner" class="public-banner" hidden></div><div id="browse"><div class="catalog-tools"><label>Ricerca prodotti<input id="query" type="search" placeholder="Cerca nome o categoria" maxlength="120"></label><button type="button" class="secondary" id="favorite-filter" hidden>♡ Preferiti</button><div id="categories" class="pills" aria-label="Categorie"></div><div class="catalog-summary"><span id="product-count"></span><select id="sort" aria-label="Ordina"><option value="name">Consigliati</option><option value="asc">Prezzo crescente</option><option value="desc">Prezzo decrescente</option></select></div></div>
       <div id="catalog" class="grid"></div></div><div id="product-detail" hidden></div>
-      <section id="basket" hidden>
-        <h2>Carrello</h2>
-        <div id="basket-items"></div>
-        <p id="basket-total"></p>
+      <section id="basket" hidden class="checkout-panel">
+        <button type="button" class="secondary" id="continue-shopping">← Continua a fare acquisti</button>
+        <h2>Il tuo carrello</h2><div id="basket-items"></div><p id="basket-total"></p>
+        <p id="basket-empty" hidden>Il carrello è vuoto.</p>
+        <button type="button" class="order-cta" id="proceed-checkout">Procedi all’ordine →</button>
+      </section>
+      <section id="checkout-page" hidden class="checkout-panel">
+        <button type="button" class="secondary" id="back-basket">← Torna al carrello</button>
+        <h2>Completa il tuo ordine</h2>
+        <div id="checkout-summary"></div>
         <form id="buyer-auth" hidden>
+          <h3>1. Verifica la tua email</h3>
+          <p>Inserisci la tua email: ti invieremo un link sicuro per continuare. Non occorre creare una password.</p>
           <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-          <button>Invia link di accesso</button>
+          <button>Invia link di verifica</button>
+          <p id="email-sent" role="status" hidden></p>
         </form>
         <form id="checkout" hidden>
+          <h3>2. Recapiti e consegna</h3><p id="verified-email"></p>
           <label>Nome e cognome <input name="name" autocomplete="name" maxlength="120" required></label>
-          <label>Codice sconto (facoltativo)<input name="coupon" maxlength="40" autocomplete="off"></label><p>Il codice viene verificato dal server al momento dell’ordine. Il totale sopra è prima dello sconto.</p><p>Il negozio riceverà il tuo ordine e potrà contattarti via email. Il pagamento si concorda con il negozio.</p>
-          <button>Invia ordine</button>
+          <label>Telefono <input name="phone" type="tel" autocomplete="tel" maxlength="50" required></label>
+          <label>Modalità di consegna <select name="delivery" required><option value="">Seleziona</option><option value="pickup">Ritiro in negozio (da concordare)</option><option value="shipping">Spedizione (da concordare)</option></select></label>
+          <label id="delivery-address" hidden>Indirizzo completo di spedizione <textarea name="address" autocomplete="street-address" maxlength="1000"></textarea></label>
+          <label>Codice sconto (facoltativo)<input name="coupon" maxlength="40" autocomplete="off"></label>
+          <p>Il codice viene verificato dal server. Eventuali costi di consegna e la modalità di pagamento saranno concordati con il negozio.</p>
+          <button class="order-cta">Riepiloga ordine →</button>
         </form>
+        <section id="order-review" hidden><h3>3. Controlla e conferma</h3><div id="review-details"></div><p>Il prezzo finale, eventuale sconto e consegna saranno confermati dal negozio. Non verrà effettuato alcun pagamento online.</p><div class="actions"><button type="button" id="edit-checkout" class="secondary">Modifica dati</button><button type="button" id="confirm-order" class="order-cta">Invia richiesta d’ordine</button></div></section>
       </section>
+      <section id="order-success" hidden class="checkout-panel"><h2>Richiesta inviata!</h2><p id="order-reference"></p><p>Il negozio potrà contattarti per confermare disponibilità, consegna e pagamento.</p><button type="button" class="secondary" id="return-catalog">Torna al catalogo</button></section>
     <div id="public-info"></div></section>
   </main>
 </body>

@@ -41,3 +41,16 @@ body.storefront {background:#f5f4f0;color:#20252a;--secondary:#24344b}
 .public-banner{padding:12px;text-align:center;background:var(--secondary);color:white;font-weight:700;border-radius:12px;margin:12px 0}#public-info{display:grid;gap:10px;margin-top:20px}#public-info details{background:white;border:1px solid #dddcd5;padding:12px;border-radius:10px}#public-info p{white-space:pre-wrap}#favorite-filter[aria-pressed=true]{background:var(--secondary);color:white}
 
 .pills button[aria-pressed=true],#favorite-filter[aria-pressed=true],.public-banner{color:var(--secondary-ink,#fff)}.order-cta{color:var(--accent-ink,#fff)}
+/* Legible controls regardless of a merchant's selected theme. */
+.discover{color:#20252a!important;background:#f4f3ef!important;border:1px solid #d8d8d5!important}
+.card-info small,.shop-header{color:#20252a}
+.checkout-panel{max-width:700px;margin:0 auto;border-radius:16px;padding:clamp(12px,4vw,24px);background:white}
+.checkout-panel>h2{margin-top:16px}
+.checkout-panel .order-cta{width:100%;margin-top:10px}
+#basket-items .actions{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
+#basket-items .actions span{flex:1 0 100%;font-weight:600}
+#checkout-summary{padding:12px;border:1px solid #e5e4de;border-radius:10px;margin:12px 0;background:#f8f8f5}
+#checkout-summary p{margin:4px 0}
+#order-review{padding:0;margin-top:18px;border:0}
+#email-sent{padding:10px;background:#e8f4ee;color:#174c31;border-radius:8px}
+@media(max-width:400px){.order-bar .order-cta{font-size:.95rem;padding:10px 8px}.order-bar label{width:70px}}
