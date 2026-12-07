@@ -26,7 +26,7 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
       grant usage on schema auth to anon, authenticated;
       insert into auth.users values ('${first}', 'owner@example.org', now()), ('${second}', 'maurizio.enardu@gmail.com', now());
     `)
-    for (const file of (await readdir(migrations)).filter(name => name.endsWith('.sql')).sort()) {
+    for (const file of (await readdir(migrations)).filter(name => name.endsWith('.sql')&&!name.includes('buyer_registration')).sort()) {
       await db.exec(await readFile(new URL(file, migrations), 'utf8'))
     }
     await db.exec('grant select on public.stores to service_role')
@@ -206,6 +206,24 @@ test('merchant isolation, public catalog, atomic orders, idempotency and stock r
     await db.query('update stores set orders_enabled=false where id=$1',[replacement])
     await as(second)
     await assert.rejects(db.query("select commerce_catalog_order('nuovo','Buyer',$1,$2)",[newLines,request]),/Catalogo non disponibile/)
+    await db.exec('reset role')
+    await db.exec(await readFile(new URL('20261207153000_commerce_buyer_registration.sql',migrations),'utf8'))
+    await as(first)
+    await db.query('update stores set orders_enabled=true where id=$1',[replacement])
+    await as(second)
+    const newRequest='00000000-0000-4000-8000-000000000077'
+    await assert.rejects(db.query("select commerce_registered_checkout('nuovo',$1,$2,'','shipping')",[newLines,newRequest]),/registrazione/)
+    await assert.rejects(db.query("select commerce_catalog_order('nuovo','Buyer',$1,$2)",[newLines,newRequest]),{code:'42501'})
+    const profile={first_name:'Mario',last_name:'Rossi',street:'Via Roma 10',postal_code:'12100',city:'Cuneo',province:'CN',country:'Italia',phone:'3331234567'}
+    await assert.rejects(db.query('select commerce_save_buyer_profile($1)',[JSON.stringify({...profile,postal_code:'123'})]),{code:'23514'})
+    await db.query('select commerce_save_buyer_profile($1)',[JSON.stringify(profile)])
+    assert.equal((await row('select first_name from commerce_buyer_profiles')).first_name,'Mario')
+    await db.query("select commerce_registered_checkout('nuovo',$1,$2,'','shipping')",[newLines,newRequest])
+    await db.query("select commerce_registered_checkout('nuovo',$1,$2,'','shipping')",[newLines,newRequest])
+    await as(first)
+    assert.equal((await row('select count(*)::int as n from commerce_buyer_profiles')).n,0)
+    assert.equal((await row('select delivery_profile from orders where id=$1',[newRequest])).delivery_profile.postal_code,'12100')
+    await db.query("select commerce_order_status($1,$2,'new','cancelled')",[replacement,newRequest])
     await as(second)
     await db.query('select commerce_delete_store($1,$2)',[replacement,'Nuovo'])
     assert.equal((await row("select count(*)::int as n from commerce_admin_stores('',0)")).n,2)

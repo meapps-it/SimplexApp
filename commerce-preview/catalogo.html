@@ -29,23 +29,28 @@
         <h2>Completa il tuo ordine</h2>
         <div id="checkout-summary"></div>
         <form id="buyer-auth" hidden>
-          <h3>1. Verifica la tua email</h3>
-          <p>Inserisci la tua email: ti invieremo un link sicuro per continuare. Non occorre creare una password.</p>
+          <h3>1. Registrati o accedi</h3>
+          <p>Inserisci la tua email per creare il tuo account o accedere. Ti invieremo un link sicuro; la registrazione anagrafica è obbligatoria al primo ordine.</p>
           <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
           <button>Invia link di verifica</button>
           <p id="email-sent" role="status" hidden></p>
         </form>
+        <form id="buyer-profile" hidden>
+          <h3>2. Registrazione cliente</h3><p>Completa i tuoi dati una sola volta. Potrai modificarli prima di ogni ordine.</p>
+          <div class="profile-grid"><label>Nome<input name="first_name" autocomplete="given-name" maxlength="59" required></label><label>Cognome<input name="last_name" autocomplete="family-name" maxlength="60" required></label></div>
+          <label>Indirizzo e numero civico<input name="street" autocomplete="street-address" maxlength="200" required></label>
+          <div class="profile-grid"><label>CAP<input name="postal_code" autocomplete="postal-code" maxlength="20" required></label><label>Città<input name="city" autocomplete="address-level2" maxlength="100" required></label></div>
+          <div class="profile-grid"><label>Provincia<input name="province" autocomplete="address-level1" maxlength="80" required></label><label>Stato<input name="country" autocomplete="country-name" maxlength="100" value="Italia" required></label></div>
+          <label>Telefono<input name="phone" type="tel" autocomplete="tel" maxlength="50" required></label><button class="order-cta">Salva registrazione e continua</button>
+        </form>
         <form id="checkout" hidden>
-          <h3>2. Recapiti e consegna</h3><p id="verified-email"></p>
-          <label>Nome e cognome <input name="name" autocomplete="name" maxlength="120" required></label>
-          <label>Telefono <input name="phone" type="tel" autocomplete="tel" maxlength="50" required></label>
+          <h3>3. Consegna</h3><p id="verified-email"></p><div id="saved-profile"></div><button type="button" id="edit-profile" class="secondary">Modifica anagrafica</button>
           <label>Modalità di consegna <select name="delivery" required><option value="">Seleziona</option><option value="pickup">Ritiro in negozio (da concordare)</option><option value="shipping">Spedizione (da concordare)</option></select></label>
-          <label id="delivery-address" hidden>Indirizzo completo di spedizione <textarea name="address" autocomplete="street-address" maxlength="1000"></textarea></label>
           <label>Codice sconto (facoltativo)<input name="coupon" maxlength="40" autocomplete="off"></label>
           <p>Il codice viene verificato dal server. Eventuali costi di consegna e la modalità di pagamento saranno concordati con il negozio.</p>
           <button class="order-cta">Riepiloga ordine →</button>
         </form>
-        <section id="order-review" hidden><h3>3. Controlla e conferma</h3><div id="review-details"></div><p>Il prezzo finale, eventuale sconto e consegna saranno confermati dal negozio. Non verrà effettuato alcun pagamento online.</p><div class="actions"><button type="button" id="edit-checkout" class="secondary">Modifica dati</button><button type="button" id="confirm-order" class="order-cta">Invia richiesta d’ordine</button></div></section>
+        <section id="order-review" hidden><h3>4. Controlla e conferma</h3><div id="review-details"></div><p>Il prezzo finale, eventuale sconto e consegna saranno confermati dal negozio. Non verrà effettuato alcun pagamento online.</p><div class="actions"><button type="button" id="edit-checkout" class="secondary">Modifica dati</button><button type="button" id="confirm-order" class="order-cta">Invia richiesta d’ordine</button></div></section>
       </section>
       <section id="order-success" hidden class="checkout-panel"><h2>Richiesta inviata!</h2><p id="order-reference"></p><p>Il negozio potrà contattarti per confermare disponibilità, consegna e pagamento.</p><button type="button" class="secondary" id="return-catalog">Torna al catalogo</button></section>
     <div id="public-info"></div></section>

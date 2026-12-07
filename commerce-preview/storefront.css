@@ -54,3 +54,6 @@ body.storefront {background:#f5f4f0;color:#20252a;--secondary:#24344b}
 #order-review{padding:0;margin-top:18px;border:0}
 #email-sent{padding:10px;background:#e8f4ee;color:#174c31;border-radius:8px}
 @media(max-width:400px){.order-bar .order-cta{font-size:.95rem;padding:10px 8px}.order-bar label{width:70px}}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#saved-profile{padding:12px;border:1px solid #deded8;border-radius:9px;white-space:normal}
+@media(max-width:360px){.profile-grid{grid-template-columns:minmax(0,1fr)}}

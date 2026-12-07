@@ -75,6 +75,7 @@ async function catalog() {
   let requestId = crypto.randomUUID()
   let session = null
   let busy = false
+  let profile=null, profileLoaded=demo, editingProfile=false
   let reviewData=null
   let completedOrder=null
   try {
@@ -94,7 +95,11 @@ async function catalog() {
     $('basket-empty').hidden=!!basket.size
     $('proceed-checkout').disabled=!basket.size||busy
     $('buyer-auth').hidden = !!session || demo
-    $('checkout').hidden = (!session && !demo) || !!reviewData
+    const authenticated=!!session||demo
+    $('buyer-profile').hidden=!authenticated||!profileLoaded||(!editingProfile&&!!profile)||!!reviewData
+    $('checkout').hidden=!authenticated||!profileLoaded||!profile||editingProfile||!!reviewData
+    $('buyer-profile').inert=busy
+    $('saved-profile').textContent=profile?profile.first_name+' '+profile.last_name+' · '+profileAddress(profile)+' · '+profile.phone:''
     $('order-review').hidden=!reviewData
     $('verified-email').textContent=demo?'Simulazione: nessun ordine reale.':session?.user?.email?'Email verificata: '+session.user.email:''
     $('confirm-order').disabled=busy
@@ -164,16 +169,34 @@ async function catalog() {
     $('email-sent').textContent='Link inviato a '+email+'. Aprilo nello stesso browser per continuare l’ordine.'
     notice('Controlla la posta per continuare.')
   })
-  const checkout=$('checkout')
+  const checkout=$('checkout'), profileForm=$('buyer-profile')
   const delivery=checkout.elements.namedItem('delivery')
-  const address=checkout.elements.namedItem('address')
-  delivery.onchange=()=>{$('delivery-address').hidden=delivery.value!=='shipping';address.required=delivery.value==='shipping';address.disabled=delivery.value!=='shipping'}
-  delivery.onchange()
+  function profileAddress(p){return p.street+', '+p.postal_code+' '+p.city+' ('+p.province+'), '+p.country}
+  function fillProfile(){for(const input of profileForm.elements)if(input.name)input.value=profile?.[input.name]??(input.name==='country'?'Italia':'')}
+  async function loadProfile(current){
+    const uid=current?.user?.id
+    if(session?.user?.id!==uid)return
+    profileLoaded=false;profile=null;editingProfile=false;reviewData=null;displayBasket()
+    if(!uid)return
+    try{
+      const row=await result(db.from('commerce_buyer_profiles').select('first_name,last_name,street,postal_code,city,province,country,phone').eq('user_id',uid).maybeSingle())
+      if(session?.user?.id!==uid)return
+      profile=row;profileLoaded=true;fillProfile();displayBasket()
+    }catch{notice('Impossibile caricare la registrazione. Ricarica la pagina.',true)}
+  }
+  submit(profileForm,async data=>{
+    const clean=Object.fromEntries(Object.entries(data).map(([k,v])=>[k,v.trim()]))
+    if(Object.values(clean).some(v=>!v)|| (clean.country.toLowerCase()==='italia'&&!/^\d{5}$/.test(clean.postal_code)))throw {code:'P0001',message:'Compila tutti i dati. Per l’Italia il CAP deve avere 5 cifre.'}
+    profile=demo?clean:await result(db.rpc('commerce_save_buyer_profile',{details:clean}))
+    editingProfile=false;requestId=crypto.randomUUID();save()
+    notice('Registrazione salvata.')
+  })
+  $('edit-profile').onclick=()=>{editingProfile=true;fillProfile();displayBasket()}
   submit(checkout,async data=>{
-    if(!basket.size)throw {code:'P0001',message:'Il carrello è vuoto.'}
-    reviewData={name:data.name.trim(),phone:data.phone.trim(),delivery:data.delivery,address:data.delivery==='shipping'?data.address.trim():'',coupon:(data.coupon||'').trim()}
-    if(!reviewData.name||!reviewData.phone||!reviewData.delivery||(reviewData.delivery==='shipping'&&!reviewData.address)){reviewData=null;throw {code:'P0001',message:'Completa i recapiti e la consegna.'}}
-    $('review-details').replaceChildren(node('p',reviewData.name+' · '+reviewData.phone),node('p',reviewData.delivery==='shipping'?'Spedizione: '+reviewData.address:'Ritiro in negozio'),node('p',reviewData.coupon?'Codice sconto: '+reviewData.coupon:'Nessun codice sconto'))
+    if(!basket.size||!profile)throw {code:'P0001',message:'Completa la registrazione e il carrello.'}
+    reviewData={delivery:data.delivery,coupon:(data.coupon||'').trim()}
+    if(!reviewData.delivery){reviewData=null;throw {code:'P0001',message:'Scegli la modalità di consegna.'}}
+    $('review-details').replaceChildren(node('p',profile.first_name+' '+profile.last_name+' · '+profile.phone),node('p',reviewData.delivery==='shipping'?'Spedizione: '+profileAddress(profile):'Ritiro in negozio'),node('p',reviewData.coupon?'Codice sconto: '+reviewData.coupon:'Nessun codice sconto'))
   })
   $('edit-checkout').onclick=()=>{reviewData=null;displayBasket()}
   $('confirm-order').onclick=async()=>{
@@ -181,8 +204,8 @@ async function catalog() {
     busy=true;displayBasket()
     try{
       const lines=[...basket].map(([id,quantity])=>{const {product_id,variant_id}=inventory.get(id);return {product_id,variant_id,quantity}})
-      const id=demo?'DEMO (nessun ordine reale)':await result(db.rpc('commerce_checkout_order',{store_slug:slug,buyer_name:reviewData.name,lines,request_id:requestId,coupon:reviewData.coupon,contact_phone:reviewData.phone,delivery_method:reviewData.delivery,delivery_address:reviewData.address}))
-      completedOrder=id;reviewData=null;basket.clear();try{localStorage.removeItem(key+':checkout')}catch{};requestId=crypto.randomUUID();save();checkout.reset();delivery.onchange();location.hash='conferma';route();notice('')
+      const id=demo?'DEMO (nessun ordine reale)':await result(db.rpc('commerce_registered_checkout',{store_slug:slug,lines,request_id:requestId,coupon:reviewData.coupon,delivery_method:reviewData.delivery}))
+      completedOrder=id;reviewData=null;basket.clear();try{localStorage.removeItem(key+':checkout')}catch{};requestId=crypto.randomUUID();save();checkout.reset();location.hash='conferma';route();notice('')
     }catch(error){notice(error.code==='P0001'?error.message:'Impossibile inviare l’ordine. Riprova.',true)}
     finally{busy=false;displayBasket()}
   }
@@ -192,7 +215,9 @@ async function catalog() {
   $('proceed-checkout').onclick=()=>{if(basket.size){reviewData=null;location.hash='ordine'}}
   $('return-catalog').onclick=()=>{location.hash='catalogo'}
   if (!demo) db.auth.onAuthStateChange((_event, current) => {
-    session = current
+    const previous=session?.user?.id
+    session=current
+    if(previous!==current?.user?.id||!profileLoaded)setTimeout(()=>loadProfile(current),0)
     displayBasket()
   })
 
