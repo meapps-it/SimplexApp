@@ -52,14 +52,31 @@
     @media(max-width:600px){.hero.hero{gap:20px}.hero-copy h1{font-size:2.2rem}.hero-copy p{font-size:1rem}.sector-grid{gap:10px}.sector-tile div{padding:12px}.sector-tile h3{font-size:1rem}.sector-tile p{font-size:.82rem}}
   </style>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./commerce/assets/simplexapp-favicon-sa.svg">
-<style>#home-login[hidden],#home-session[hidden],.login-links[hidden]{display:none}</style>
+<style>#home-login[hidden],#home-session[hidden],.login-links[hidden]{display:none}
+.manager-section{background:#0c2d50;color:#f8fafc;padding:clamp(38px,6vw,72px) 0}
+.manager-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,56px);align-items:center}
+.manager-section h2{color:#fff;margin:14px 0;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12}
+.manager-section p{color:#cbd5e1;line-height:1.65}
+.manager-status{display:inline-block;font-size:.78rem;letter-spacing:.025em;font-weight:700;color:#dbeafe;border:1px solid #536985;border-radius:20px;padding:5px 11px}
+.manager-chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.manager-chips span{border:1px solid #536985;border-radius:20px;padding:5px 11px;font-size:.85rem;color:#e2e8f0}
+.manager-price{font-size:1.15rem;color:#fff}
+.manager-price strong{font-size:1.7rem}
+.manager-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.manager-actions a{border-radius:10px;padding:12px 18px;font-weight:700;text-decoration:none}
+.manager-actions .manager-main{background:#f5b301;color:#17243a}
+.manager-actions .manager-alt{border:1px solid #94a3b8;color:#fff}
+.manager-visual img{width:100%;height:auto;border-radius:16px;box-shadow:0 12px 30px #0005;display:block}
+.manager-visual figcaption{color:#94a3b8;font-size:.82rem;margin-top:10px}
+@media (max-width:760px){.manager-layout{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
   <header class="site-header">
     <div class="frame header-inner">
       <a class="brand" href="./" aria-label="SimplexApp Commerce, homepage"><img class="simplex-wordmark" src="./commerce/assets/simplexapp-commerce-logo.svg" alt="SimplexApp Commerce" width="320" height="137"></a>
       <nav class="site-nav" aria-label="Navigazione principale">
-        <a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#simplex-ai">Simplex AI</a><a href="#piani">Piani</a>
+        <a href="#simplex-manager">Simplex Manager</a><a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#simplex-ai">Simplex AI</a><a href="#piani">Piani</a>
       </nav>
       <a class="access" href="#accesso"><span id="access-label">Accedi</span> <span aria-hidden="true">↗</span></a>
     </div>
@@ -78,6 +95,28 @@
         <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" onerror="this.onerror=null;this.src='./commerce/assets/negozio-Bk86pQ-R.webp'" alt="Interno di una moderna attività commerciale" width="1152" height="648" fetchpriority="high">
         <figcaption><span>Scopri cosa puoi creare</span><a href="#esempi">Esplora i cataloghi <span aria-hidden="true">↗</span></a></figcaption>
       </figure>
+    </section>
+
+    <section class="manager-section" id="simplex-manager" aria-labelledby="manager-title">
+      <div class="frame manager-layout">
+        <div>
+          <span class="manager-status">IN EVIDENZA · GESTIONALE PWA E ANDROID</span>
+          <h2 id="manager-title">Simplex Manager: il gestionale, pronto da installare.</h2>
+          <p>Articoli, magazzino, clienti, fornitori e ordini in un unico spazio di lavoro. Lo provi gratis, lo installi come PWA da smartphone, tablet o PC — oppure lo scarichi come app Android — e i tuoi dati restano nel tuo archivio.</p>
+          <div class="manager-chips" aria-label="Funzioni di Simplex Manager"><span>Articoli e categorie</span><span>Magazzino e scorte</span><span>Foto e prezzi</span><span>Clienti e fornitori</span><span>Ordini</span></div>
+          <p class="manager-price"><strong>3,90 €</strong> / mese · prezzo di lancio · <strong>14 giorni gratis</strong></p>
+          <div class="manager-actions">
+            <a class="manager-main" href="https://simplex-gestionale.pages.dev/?mode=demo" target="_blank" rel="noopener noreferrer">Prova la demo <span aria-hidden="true">↗</span></a>
+            <a class="manager-alt" href="https://simplex-gestionale.pages.dev/" target="_blank" rel="noopener noreferrer">Apri Simplex Manager</a>
+            <a class="manager-alt" href="https://github.com/meapps-it/SimplexApp/releases/download/app_1791209955436-0.1.1-a579d470/app_1791209955436-0.1.1.apk">Scarica l'APK Android</a>
+            <a class="manager-alt" href="./applicazioni.html#app/app_1791209955436">Scheda completa</a>
+          </div>
+        </div>
+        <figure class="manager-visual">
+          <img src="./assets/simplex-manager-demo-desktop.png" alt="Simplex Manager: elenco articoli con foto, prezzi e giacenze di magazzino" width="1440" height="1000" loading="lazy">
+          <figcaption>Anteprima dimostrativa con dati di esempio (Bottega Aurora): articoli con foto, prezzi e pezzi in magazzino.</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="band" id="esempi" aria-labelledby="example-title">
