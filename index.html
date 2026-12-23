@@ -6,9 +6,9 @@
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#111827">
   <meta name="commerce-config" content="./commerce/commerce-config.json">
-  <meta name="description" content="Crea il tuo catalogo digitale e gestisci prodotti, clienti e ordini con SimplexApp Commerce. In sviluppo: un assistente AI per gestire la tua attività anche con la voce.">
+  <meta name="description" content="Simplex Manager è il gestionale PWA di SimplexApp: articoli, magazzino, clienti, fornitori e ordini in un unico spazio, da smartphone, tablet o PC. Provalo gratis con la demo: 3,90 €/mese, 14 giorni gratuiti.">
   <link rel="canonical" href="https://simplexapp.it/">
-  <title>SimplexApp Commerce | Cataloghi digitali e gestione delle attività</title>
+  <title>Simplex Manager | Il gestionale semplice per la tua attività — SimplexApp</title>
   <script type="module" crossorigin src="./commerce/assets/index-CVkF_uz_.js"></script>
   <link rel="modulepreload" crossorigin href="./commerce/assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./commerce/assets/commerce-Cz0WQUxq.js">
@@ -68,6 +68,12 @@
 .manager-actions .manager-alt{border:1px solid #94a3b8;color:#fff}
 .manager-visual img{width:100%;height:auto;border-radius:16px;box-shadow:0 12px 30px #0005;display:block}
 .manager-visual figcaption{color:#94a3b8;font-size:.82rem;margin-top:10px}
+.manager-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.manager-grid article{background:#123a63;border:1px solid #2b5178;border-radius:14px;padding:18px}
+.manager-grid h3{margin:0 0 8px;color:#fff;font-size:1.05rem}
+.manager-grid p{margin:0;font-size:.93rem}
+@media (max-width:900px){.manager-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.manager-grid{grid-template-columns:1fr}}
 @media (max-width:760px){.manager-layout{grid-template-columns:1fr}}
 </style>
 </head>
@@ -76,7 +82,7 @@
     <div class="frame header-inner">
       <a class="brand" href="./" aria-label="SimplexApp Commerce, homepage"><img class="simplex-wordmark" src="./commerce/assets/simplexapp-commerce-logo.svg" alt="SimplexApp Commerce" width="320" height="137"></a>
       <nav class="site-nav" aria-label="Navigazione principale">
-        <a href="#simplex-manager">Simplex Manager</a><a href="#come-funziona">Come funziona</a><a href="#esempi">Cataloghi demo</a><a href="#simplex-ai">Simplex AI</a><a href="#piani">Piani</a>
+        <a href="#funzioni">Funzioni</a><a href="#come-si-usa">Come si usa</a><a href="#demo">Demo</a><a href="#prezzo">Prezzo</a><a href="#esempi">Cataloghi</a>
       </nav>
       <a class="access" href="#accesso"><span id="access-label">Accedi</span> <span aria-hidden="true">↗</span></a>
     </div>
@@ -84,44 +90,87 @@
   <main>
     <section class="frame hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="hero-kicker">LA PIATTAFORMA PER LA TUA ATTIVITÀ</span><h1 id="hero-title">Il tuo catalogo online.<br><em>La tua attività, sotto controllo.</em></h1>
-        <p>Crea una vetrina professionale e gestisci prodotti, prezzi, clienti e ordini da smartphone, tablet o PC. Tutto in un unico pannello, senza competenze informatiche.</p>
+        <span class="hero-kicker">SIMPLEX MANAGER · IL GESTIONALE PWA DI SIMPLEXAPP</span><h1 id="hero-title">Il gestionale del tuo negozio.<br><em>Semplice, in tasca, sempre con te.</em></h1>
+        <p>Articoli, magazzino, clienti, fornitori e ordini in un unico spazio di lavoro. Simplex Manager si installa come PWA su smartphone, tablet e PC — o come app Android — senza programmi da installare sul computer e senza competenze informatiche.</p>
         <div class="actions">
-          <a class="primary" href="./commerce/gestionale.html#register">Crea il tuo catalogo <span aria-hidden="true">↗</span></a>
-          <a class="outline" href="#esempi">Esplora le demo</a>
+          <a class="primary" href="https://simplex-gestionale.pages.dev/?mode=demo" target="_blank" rel="noopener noreferrer">Prova la demo gratuita <span aria-hidden="true">↗</span></a>
+          <a class="outline" href="#funzioni">Scopri le funzioni</a>
         </div>
+        <p style="margin-top:14px"><strong>3,90 €/mese</strong> · prezzo di lancio · <strong>14 giorni gratis</strong> · pagamento sicuro con Stripe</p>
       </div>
       <figure class="hero-visual">
-        <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" onerror="this.onerror=null;this.src='./commerce/assets/negozio-Bk86pQ-R.webp'" alt="Interno di una moderna attività commerciale" width="1152" height="648" fetchpriority="high">
-        <figcaption><span>Scopri cosa puoi creare</span><a href="#esempi">Esplora i cataloghi <span aria-hidden="true">↗</span></a></figcaption>
+        <img src="./assets/simplex-manager-demo-desktop.png" alt="Simplex Manager: articoli con foto, prezzi e giacenze di magazzino" width="1440" height="1000" fetchpriority="high">
+        <figcaption><span>Il gestionale all'opera, con dati dimostrativi</span><a href="https://simplex-gestionale.pages.dev/?mode=demo" target="_blank" rel="noopener noreferrer">Apri la demo <span aria-hidden="true">↗</span></a></figcaption>
       </figure>
     </section>
 
-    <section class="manager-section" id="simplex-manager" aria-labelledby="manager-title">
-      <div class="frame manager-layout">
+    <section class="manager-section" id="funzioni" aria-labelledby="manager-title">
+      <div class="frame">
+        <span class="manager-status">LE FUNZIONI · TUTTO IN UN UNICO SPAZIO</span>
+        <h2 id="manager-title">Cosa fa Simplex Manager, in concreto.</h2>
+        <p>Niente fogli sparsi, niente quaderni, niente «dov'era quel prezzo?». Ogni funzione vive nello stesso pannello, con gli stessi dati, su tutti i tuoi dispositivi.</p>
+        <div class="manager-grid">
+          <article><h3>📦 Articoli e categorie</h3><p>Anagrafica completa di ogni articolo: foto, descrizione, codice, prezzo di acquisto e di vendita, IVA e promozioni. Le categorie tengono il catalogo in ordine, anche con centinaia di prodotti.</p></article>
+          <article><h3>🏭 Magazzino e scorte</h3><p>Giacenze sempre aggiornate, soglie di avviso per non restare mai senza un articolo e situazione scorte a colpo d'occhio: disponibili, sotto scorta ed esauriti.</p></article>
+          <article><h3>🧾 Ordini e vendite</h3><p>Ordini dei clienti dallo stato «bozza» all'evaso, con righe, quantità e totali. L'andamento delle vendite degli ultimi mesi lo vedi in Panoramica, senza fare conti a mano.</p></article>
+          <article><h3>👥 Clienti e fornitori</h3><p>Rubrica clienti e fornitori collegata a ordini e magazzino: contatti, città e note sempre a portata di mano, per ogni attività.</p></article>
+          <article><h3>🛠️ Servizi e appuntamenti</h3><p>Non solo prodotti: gestisci anche i servizi che offri e gli appuntamenti con i clienti, con calendario e promemoria nel pannello.</p></article>
+          <article><h3>💾 Backup e impostazioni</h3><p>I tuoi dati restano nel tuo archivio: backup, impostazioni dell'attività, logo e personalizzazioni sono dentro il gestionale, sotto il tuo controllo.</p></article>
+        </div>
+        <p style="margin-top:22px">Simplex Manager è fatto a moduli: parti dalle funzioni base e, quando la tua attività cresce, il gestionale cresce con te. I nuovi moduli li stiamo progettando: arriveranno dentro lo stesso pannello, senza cambiare programma.</p>
+      </div>
+    </section>
+
+    <section class="frame workflow" id="come-si-usa" aria-labelledby="usage-title">
+      <div class="section-head"><h2 id="usage-title">Come si usa: quattro passi, zero installazioni strane.</h2><p>Simplex Manager è una PWA: non si scarica da uno store obbligatorio e non occupa il computer. Si apre dal browser e si installa come un'app.</p></div>
+      <div class="steps">
+        <article><span aria-hidden="true">01</span><h3>Prova la demo</h3><p>Apri la demo gratuita: trovi un'attività dimostrativa già popolata — articoli, categorie, clienti e ordini — e tocchi tutto con mano, senza registrarti.</p></article>
+        <article><span aria-hidden="true">02</span><h3>Installala</h3><p>Dal browser del telefono o del PC premi «Installa»: Simplex Manager diventa un'icona sulla schermata, a tutto schermo. Su Android puoi anche scaricare l'APK dedicato.</p></article>
+        <article><span aria-hidden="true">03</span><h3>Carica la tua attività</h3><p>Inserisci articoli con foto e prezzi, le giacenze di magazzino, clienti e fornitori. Le categorie ti aiutano a tenere tutto in ordine fin dal primo giorno.</p></article>
+        <article><span aria-hidden="true">04</span><h3>Lavora e controlla</h3><p>Registra gli ordini, segui le scorte e guarda l'andamento in Panoramica. Con l'abbonamento attivo i dati sono tuoi e il gestionale è sempre aggiornato.</p></article>
+      </div>
+    </section>
+
+    <section class="band" id="demo" aria-labelledby="demo-title">
+      <div class="frame manager-layout" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,56px);align-items:center">
         <div>
-          <span class="manager-status">IN EVIDENZA · GESTIONALE PWA E ANDROID</span>
-          <h2 id="manager-title">Simplex Manager: il gestionale, pronto da installare.</h2>
-          <p>Articoli, magazzino, clienti, fornitori e ordini in un unico spazio di lavoro. Lo provi gratis, lo installi come PWA da smartphone, tablet o PC — oppure lo scarichi come app Android — e i tuoi dati restano nel tuo archivio.</p>
-          <div class="manager-chips" aria-label="Funzioni di Simplex Manager"><span>Articoli e categorie</span><span>Magazzino e scorte</span><span>Foto e prezzi</span><span>Clienti e fornitori</span><span>Ordini</span></div>
-          <p class="manager-price"><strong>3,90 €</strong> / mese · prezzo di lancio · <strong>14 giorni gratis</strong></p>
+          <div class="section-head"><h2 id="demo-title">La demo: un centro commerciale in miniatura.</h2><p>Per farti vedere il gestionale pieno — non vuoto e triste — la demo è popolata con i dati realistici di «Bottega Aurora», un'attività dimostrativa stile centro commerciale.</p></div>
+          <div class="manager-chips" style="color:#17243a" aria-label="Contenuti della demo"><span style="border-color:#94a3b8;color:#17243a">12 categorie</span><span style="border-color:#94a3b8;color:#17243a">75 prodotti con foto e prezzi</span><span style="border-color:#94a3b8;color:#17243a">14 clienti</span><span style="border-color:#94a3b8;color:#17243a">6 fornitori</span><span style="border-color:#94a3b8;color:#17243a">Ordini e giacenze reali da provare</span></div>
+          <p>Abbigliamento, elettronica, casa, bellezza, sport e molto altro: sfoglia gli articoli, controlla le scorte, apri i clienti e gli ordini. Sono dati finti ma credibili, pensati per farti provare il gestionale come se fosse già il tuo. La demo si può sempre azzerare e ricominciare.</p>
           <div class="manager-actions">
-            <a class="manager-main" href="https://simplex-gestionale.pages.dev/?mode=demo" target="_blank" rel="noopener noreferrer">Prova la demo <span aria-hidden="true">↗</span></a>
-            <a class="manager-alt" href="https://simplex-gestionale.pages.dev/" target="_blank" rel="noopener noreferrer">Apri Simplex Manager</a>
-            <a class="manager-alt" href="https://github.com/meapps-it/SimplexApp/releases/download/app_1791209955436-0.1.1-a579d470/app_1791209955436-0.1.1.apk">Scarica l'APK Android</a>
-            <a class="manager-alt" href="./applicazioni.html#app/app_1791209955436">Scheda completa</a>
+            <a class="manager-main" style="background:#0c2d50;color:#fff" href="https://simplex-gestionale.pages.dev/?mode=demo" target="_blank" rel="noopener noreferrer">Apri la demo ora <span aria-hidden="true">↗</span></a>
+            <a class="manager-alt" style="border-color:#0c2d50;color:#0c2d50" href="https://simplex-gestionale.pages.dev/" target="_blank" rel="noopener noreferrer">Apri la versione completa</a>
           </div>
         </div>
         <figure class="manager-visual">
-          <img src="./assets/simplex-manager-demo-desktop.png" alt="Simplex Manager: elenco articoli con foto, prezzi e giacenze di magazzino" width="1440" height="1000" loading="lazy">
-          <figcaption>Anteprima dimostrativa con dati di esempio (Bottega Aurora): articoli con foto, prezzi e pezzi in magazzino.</figcaption>
+          <img src="./assets/simplex-manager-demo-mobile.png" alt="Simplex Manager su smartphone: menu con Articoli, Categorie, Magazzino, Clienti, Fornitori e Ordini" width="393" height="852" loading="lazy" style="max-width:320px;margin:0 auto">
+          <figcaption style="color:#60718a">Simplex Manager su smartphone: le funzioni sono le stesse, in tasca.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="manager-section" id="prezzo" aria-labelledby="price-title">
+      <div class="frame manager-layout">
+        <div>
+          <span class="manager-status">PREZZO DI LANCIO</span>
+          <h2 id="price-title">3,90 € al mese. E i primi 14 giorni sono gratis.</h2>
+          <p>Un unico piano, senza sorprese: tutte le funzioni di Simplex Manager, aggiornamenti inclusi, pagamento sicuro con Stripe. Il prezzo di lancio resta mantenuto finché l'abbonamento resta attivo.</p>
+          <div class="manager-actions">
+            <a class="manager-main" href="https://simplex-gestionale.pages.dev/" target="_blank" rel="noopener noreferrer">Inizia la prova gratuita <span aria-hidden="true">↗</span></a>
+            <a class="manager-alt" href="https://github.com/meapps-it/SimplexApp/releases/download/app_1791209955436-0.1.1-a579d470/app_1791209955436-0.1.1.apk">Scarica l'APK Android</a>
+            <a class="manager-alt" href="./applicazioni.html#app/app_1791209955436">Scheda completa dell'app</a>
+          </div>
+        </div>
+        <figure class="manager-visual">
+          <img src="./assets/simplex-manager-demo-charts.png" alt="Simplex Manager: grafici di tendenza vendite e situazione scorte" width="361" height="535" loading="lazy" style="max-width:340px;margin:0 auto">
+          <figcaption>Vendite e scorte sotto controllo, dalla Panoramica del gestionale.</figcaption>
         </figure>
       </div>
     </section>
 
     <section class="band" id="esempi" aria-labelledby="example-title">
       <div class="frame">
-        <div class="section-head"><h2 id="example-title">Scopri le possibilità.</h2><p>Prova le vetrine dimostrative senza registrarti. Sfoglia i prodotti, apri le schede e prova il carrello.</p></div>
+        <div class="section-head"><span class="hero-kicker">IN PIÙ · SIMPLEXAPP COMMERCE, LA VETRINA ONLINE</span><h2 id="example-title">E se vuoi anche vendere online: i cataloghi.</h2><p>Oltre al gestionale, SimplexApp offre le vetrine digitali di Commerce: prova le vetrine dimostrative senza registrarti. Sfoglia i prodotti, apri le schede e prova il carrello.</p></div>
         <div class="showcases">
           <a class="showcase" href="./commerce/vetrine-demo.html?negozio=casa">
             <img class="showcase-image casa" src="./commerce/assets/demo-products-BYErQFLX.webp" alt="" width="1536" height="1024" loading="lazy">
